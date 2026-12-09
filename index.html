@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -362,5 +362,168 @@ input[type=text],input[type=email],input[type=number],input[type=date],input[typ
 <script src="standalone.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
+<!-- ============ N4 DARK THEME (applied site-wide) ============ -->
+<style>
+:root[data-theme=dark]{
+  --bg:#230A0E;
+  --sand:rgba(246,238,228,.09);
+  --ink:#F6EEE4;
+  --mute:#A98B86;
+  --line:rgba(246,238,228,.14);
+  --wine:#F6EEE4;
+  --wineInk:#2A0C11;
+  --accent:#D08A94;
+  --ok:#8FD0A6;
+  --glass:rgba(246,238,228,.055);
+  --glassB:rgba(246,238,228,.14);
+  --card:var(--glass);
+  --rose:#D08A94;
+  --deep:#561C24;
+  --deep2:#6D2932;
+}
+body{background:var(--bg)}
+
+/* soft glow instead of the cream orbs */
+body::before{background:
+  radial-gradient(42vw 42vw at 72% -6%,rgba(208,138,148,.20),transparent 62%),
+  radial-gradient(38vw 38vw at 4% 42%,rgba(109,41,50,.42),transparent 64%),
+  radial-gradient(34vw 34vw at 60% 104%,rgba(208,138,148,.12),transparent 62%)!important}
+
+/* header */
+.top{background:rgba(35,10,14,.78)!important;border:1px solid var(--line)!important}
+.top nav a{color:rgba(246,238,228,.74)!important}
+.top nav a:hover{color:var(--rose)!important}
+.top .lang button{color:var(--mute)}
+.top .lang button.on{background:var(--rose);color:#2A0C11}
+.top .btn{background:var(--rose);color:#2A0C11}
+.top .brand .crest{background:var(--sandSolid,#E8D8C4)}
+
+/* buttons */
+.btn{background:#F6EEE4;color:#2A0C11}
+.btn.ghost{background:transparent;color:#F6EEE4;border:1px solid var(--line);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* glass panels become translucent dark panels */
+.gl{background:linear-gradient(168deg,rgba(246,238,228,.07),rgba(246,238,228,.03))!important;
+  border:1px solid var(--line)!important;
+  box-shadow:0 18px 44px -30px rgba(0,0,0,.8)!important;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* hero, N4 layout: one column, glow, facts row, no floating chips */
+.hero.gh{position:relative;overflow:visible;
+  padding:clamp(40px,5.6vw,104px) max(5vw,16px) clamp(22px,3vw,46px)!important}
+.hero.gh::after{content:"";position:absolute;width:min(820px,90vw);aspect-ratio:1;border-radius:50%;
+  left:34%;top:-44%;transform:translateX(-50%);pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(208,138,148,.20),transparent 62%)}
+.hin{position:relative;z-index:1;max-width:1400px!important;grid-template-columns:1fr!important}
+.hfl{display:none!important}
+.hero.gh h1{font-size:clamp(42px,7.2vw,116px)!important;line-height:.94!important;
+  letter-spacing:-.055em!important;max-width:14ch}
+.grad{background:linear-gradient(94deg,#D08A94,#E8D8C4)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.hero.gh .kick{color:var(--rose)!important;letter-spacing:.24em!important}
+.hero.gh .lede{color:var(--mute)!important;max-width:42ch!important}
+
+.hfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(28px,3.2vw,50px);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);max-width:1400px}
+.hfacts div{padding-block:22px}
+.hfacts b{display:block;font-family:Manrope,system-ui,sans-serif;font-weight:800;
+  font-size:clamp(26px,2.6vw,42px);letter-spacing:-.045em;line-height:1;color:var(--ink)}
+.hfacts span{font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+@media(max-width:620px){.hfacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* programme cards */
+.dir.gl{border-radius:22px!important}
+.dir .ic{background:rgba(246,238,228,.12)!important;color:#F6EEE4!important}
+.dir:hover h3{color:var(--rose)}
+.dir p{color:var(--mute)}
+
+/* sections + typography */
+.kick{color:var(--rose)!important}
+.sec h2,.cert h2{color:var(--ink)}
+.mute,.split2 p{color:var(--mute)}
+
+/* steps, numerals in rose */
+.step::before{background:transparent!important;color:var(--rose)!important;
+  border:1px solid var(--line);font-family:Manrope,sans-serif!important;font-weight:800!important}
+.step:nth-child(2){background:transparent!important}
+.dsteps .n{background:rgba(246,238,228,.1)!important;color:var(--rose)!important}
+.dsteps button.on{background:linear-gradient(150deg,#6D2932,#561C24)!important;color:#F6EEE4!important}
+
+/* deep wine feature blocks */
+.band{background:linear-gradient(120deg,#6D2932,#48161d 72%)!important;
+  border:1px solid rgba(208,138,148,.34)!important;color:#F6EEE4!important}
+.panel{background:linear-gradient(168deg,rgba(246,238,228,.055),rgba(246,238,228,.025))!important;
+  border:1px solid var(--line)!important}
+.trio{background:linear-gradient(120deg,#6D2932,#48161d)!important;border-top:1px solid rgba(208,138,148,.3)!important;
+  color:#E8D8C4!important}
+.card.hi,.cert,.result,.mcard,.devbar,.demobar{background:linear-gradient(150deg,#6D2932,#48161d)!important;color:#F6EEE4!important}
+.evd,.aimono,.card.dc>.ic,.upl .uplIc,.cert .crest{background:rgba(246,238,228,.12)!important;color:#F6EEE4!important}
+.evd small{color:var(--rose)!important}
+.nv.on{background:linear-gradient(100deg,#6D2932,#561C24)!important;color:#F6EEE4!important}
+.nv.on svg{color:#F6EEE4!important}
+.nv:hover{background:rgba(246,238,228,.08)}
+.bar{background:rgba(246,238,228,.12)}
+.bar i{background:var(--rose)}
+.av,.ph .av{background:rgba(246,238,228,.12)!important;color:#F6EEE4!important}
+.msg.u{background:linear-gradient(120deg,#6D2932,#561C24)!important;color:#F6EEE4!important}
+.msg.a{background:rgba(246,238,228,.08)!important;color:var(--ink)!important}
+.tabs button.on{background:var(--rose)!important;color:#2A0C11!important}
+.pk.sel{border-color:var(--rose)!important;box-shadow:0 0 0 1.5px var(--rose)!important}
+.stat,.li .d,.result .big{color:var(--rose)!important}
+
+/* footer */
+footer{background:#1C070A!important;border-top:1px solid var(--line)}
+footer b{color:#F6EEE4!important}
+footer .crest{background:#E8D8C4!important}
+
+/* Russian version renders its headings in cursive.
+   Playfair Display italic is the only self-hosted face with Cyrillic italic. */
+html[lang=ru] h1,
+html[lang=ru] h2,
+html[lang=ru] h3,
+html[lang=ru] .serif{
+  font-family:"Playfair Display",Georgia,serif!important;
+  font-style:italic!important;
+  font-weight:500!important;
+  letter-spacing:-.01em!important}
+html[lang=ru] h3{font-weight:600!important}
+html[lang=ru] .hero.gh h1{font-size:clamp(40px,6.6vw,104px)!important;line-height:1.02!important}
+html[lang=ru] .kick,
+html[lang=ru] .hero.gh .lede{font-style:italic}
+
+/* form controls */
+input[type=text],input[type=email],input[type=number],input[type=date],input[type=time],
+input[type=url],input[type=search],select,textarea{
+  background:rgba(246,238,228,.06)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+::placeholder{color:rgba(169,139,134,.75)}
+</style>
+<script>
+(function(){
+  var tries=0;
+  var t=setInterval(function(){
+    tries++;
+    try{
+      var htx=document.querySelector('.hero.gh .htx');
+      if(htx && !htx.querySelector('.hfacts')){
+        var L=(document.documentElement.lang||'en');
+        var W={en:['Directions','Languages','Calculators','Cost'],
+               ru:['Направления','Языка','Калькулятора','Стоимость'],
+               uz:['Yo‘nalish','Til','Kalkulyator','Narx']};
+        var w=W[L]||W.en;
+        var d=document.createElement('div');
+        d.className='hfacts';
+        d.innerHTML='<div><b>8</b><span>'+w[0]+'</span></div>'+
+                    '<div><b>3</b><span>'+w[1]+'</span></div>'+
+                    '<div><b>3</b><span>'+w[2]+'</span></div>'+
+                    '<div><b>0</b><span>'+w[3]+'</span></div>';
+        htx.appendChild(d);
+      }
+    }catch(e){}
+    if(tries>400)clearInterval(t);
+  },120);
+})();
+</script>
+
 </body>
 </html>
