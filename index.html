@@ -821,5 +821,57 @@ window.YLA_TELEGRAM_BOT     = '';
 })();
 </script>
 
+
+<!-- ============ POLISH PASS ============ -->
+<style>
+/* everything one notch larger again */
+body{font-size:18px}
+h2{font-size:clamp(32px,4.2vw,56px)!important}
+.btn{min-height:54px;font-size:16px}
+.sec{padding-block:clamp(44px,5.2vw,78px)!important}
+
+/* breathing room between the hero and the first section */
+.hero.gh{padding-bottom:clamp(44px,5.4vw,88px)!important}
+.hero.gh + .sec{padding-top:clamp(52px,6.2vw,100px)!important}
+
+/* hero shortcuts + programme cards */
+.chipF{font-size:17px!important;padding:20px 24px!important}
+.dir h3{font-size:22px!important}
+.dir p{font-size:16px!important}
+
+/* three steps: rules instead of a sparse box, bigger numerals */
+.panel{padding:clamp(26px,3.4vw,46px)!important}
+.panel .steps{margin-top:24px!important;gap:clamp(20px,2.6vw,44px)!important}
+.panel .step{padding:24px 0 0!important;border-top:1px solid var(--line)!important;border-radius:0!important}
+.panel .step::before{width:54px!important;height:54px!important;font-size:21px!important;margin-bottom:18px!important}
+.panel .step h3{font-size:23px!important;margin-bottom:8px!important}
+.panel .step p{font-size:16.5px!important}
+
+/* demo walkthrough: the numeral was unreadable on the active row */
+.dsteps button.on .n{background:#E8D8C4!important;color:#561C24!important}
+.dsteps .n{width:40px!important;height:40px!important;font-size:17px!important}
+.dsteps button{min-height:64px}
+
+/* events and news size to their content instead of stretching to match */
+.two{align-items:start!important}
+.rowhead h3{font-size:30px!important}
+.li{padding:20px 0!important}
+.li b{font-size:17.5px!important}
+.li span{font-size:15.5px!important}
+.li .d{font-size:34px!important}
+
+/* chat composer: the taller textarea was stretching Send into an oval */
+.ask{align-items:flex-end!important}
+.ask textarea{min-height:76px!important}
+.ask .btn{flex:none!important;min-height:54px!important;height:54px!important;padding:0 28px!important}
+.photoRow .btn{align-self:center!important;flex:none!important}
+
+/* closing call to action: the button was lost in the band */
+.band{padding:clamp(40px,5vw,76px) max(5vw,16px)!important;gap:24px}
+.band h2{font-size:clamp(30px,4.2vw,54px)!important}
+.band p{font-size:19px!important}
+.band .btn{min-height:62px!important;padding:18px 40px!important;font-size:17.5px!important}
+</style>
+
 </body>
 </html>
