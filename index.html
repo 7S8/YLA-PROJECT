@@ -411,12 +411,25 @@ body::before{background:
 
 /* hero, N4 layout: one column, glow, facts row, no floating chips */
 .hero.gh{position:relative;overflow:visible;
-  padding:clamp(40px,5.6vw,104px) max(5vw,16px) clamp(22px,3vw,46px)!important}
+  padding:clamp(34px,4.6vw,86px) max(5vw,16px) clamp(8px,1.4vw,20px)!important}
 .hero.gh::after{content:"";position:absolute;width:min(820px,90vw);aspect-ratio:1;border-radius:50%;
   left:34%;top:-44%;transform:translateX(-50%);pointer-events:none;z-index:0;
   background:radial-gradient(circle,rgba(208,138,148,.20),transparent 62%)}
-.hin{position:relative;z-index:1;max-width:1400px!important;grid-template-columns:1fr!important}
-.hfl{display:none!important}
+.hin{position:relative;z-index:1;max-width:1400px!important;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,.88fr)!important;
+  gap:clamp(28px,4vw,64px)!important;align-items:center!important}
+/* the four shortcuts become a neat column of translucent panels */
+.hfl{display:flex!important;flex-direction:column!important;gap:12px!important;min-height:0!important}
+.chipF{position:static!important;inset:auto!important;max-width:none!important;
+  padding:16px 20px!important;border-radius:20px!important;
+  background:linear-gradient(168deg,rgba(246,238,228,.07),rgba(246,238,228,.03))!important;
+  border:1px solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important}
+.chipF small{color:var(--rose)!important}
+.chipF svg{color:var(--rose)!important}
+.chipF b{color:var(--ink)!important}
+.chipF .crest{background:#E8D8C4!important}
+.c2,.c4{margin-left:clamp(0px,3vw,46px)!important}
+@media(max-width:900px){.c2,.c4{margin-left:0!important}}
 .hero.gh h1{font-size:clamp(42px,7.2vw,116px)!important;line-height:.94!important;
   letter-spacing:-.055em!important;max-width:14ch}
 .grad{background:linear-gradient(94deg,#D08A94,#E8D8C4)!important;
@@ -424,13 +437,9 @@ body::before{background:
 .hero.gh .kick{color:var(--rose)!important;letter-spacing:.24em!important}
 .hero.gh .lede{color:var(--mute)!important;max-width:42ch!important}
 
-.hfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(28px,3.2vw,50px);
-  border-top:1px solid var(--line);border-bottom:1px solid var(--line);max-width:1400px}
-.hfacts div{padding-block:22px}
-.hfacts b{display:block;font-family:Manrope,system-ui,sans-serif;font-weight:800;
-  font-size:clamp(26px,2.6vw,42px);letter-spacing:-.045em;line-height:1;color:var(--ink)}
-.hfacts span{font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
-@media(max-width:620px){.hfacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+.hero.gh + .sec{padding-top:clamp(24px,3vw,50px)!important}
 
 /* programme cards */
 .dir.gl{border-radius:22px!important}
@@ -498,30 +507,210 @@ input[type=url],input[type=search],select,textarea{
   background:rgba(246,238,228,.06)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
 ::placeholder{color:rgba(169,139,134,.75)}
 </style>
+
+
+<!-- ============ MOTION + SOCIAL SIGN-IN ============ -->
+<style>
+@media (prefers-reduced-motion:no-preference){
+  .rv{opacity:0;transform:translateY(20px);
+    transition:opacity .75s cubic-bezier(.2,.7,.2,1),transform .75s cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+
+  .dir.gl,.chipF,.step,.li,.panel{transition:transform .38s cubic-bezier(.2,.7,.2,1),
+    border-color .38s ease,box-shadow .38s ease,background .38s ease}
+  .dir.gl:hover,.chipF:hover{transform:translateY(-6px);
+    border-color:rgba(208,138,148,.5)!important;
+    box-shadow:0 26px 54px -32px rgba(0,0,0,.9)!important}
+  .dir.gl:hover .ic{background:linear-gradient(135deg,#D08A94,#6D2932)!important}
+  .li:hover{transform:translateX(6px)}
+
+  .btn{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+  .btn:active{transform:translateY(0)}
+
+  .top nav a{position:relative}
+  .top nav a::after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:1px;
+    background:var(--rose);transition:right .32s cubic-bezier(.2,.7,.2,1)}
+  .top nav a:hover::after{right:0}
+
+  .hero.gh::after{animation:glowDrift 18s ease-in-out infinite alternate}
+  @keyframes glowDrift{to{transform:translateX(-50%) translate(7%,5%) scale(1.14)}}
+
+  .ic svg,.chipF svg{transition:transform .38s cubic-bezier(.2,.7,.2,1)}
+  .dir.gl:hover .ic svg{transform:rotate(-8deg) scale(1.1)}
+}
+
+/* social sign-in */
+.ssoBox{display:flex;flex-direction:column;gap:12px;margin:2px 0 20px}
+.ssoRow{display:flex;gap:10px;flex-wrap:wrap}
+.ssoBtn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;border-radius:999px;
+  background:rgba(246,238,228,.07);border:1px solid var(--line);color:var(--ink);
+  font-weight:700;font-size:15px;cursor:pointer}
+.ssoBtn:hover{border-color:rgba(208,138,148,.55);background:rgba(246,238,228,.11)}
+.ssoBtn svg{width:19px;height:19px;flex:none}
+.ssoDiv{display:flex;align-items:center;gap:14px;color:var(--mute);font-size:11.5px;
+  letter-spacing:.2em;text-transform:uppercase;font-weight:800}
+.ssoDiv::before,.ssoDiv::after{content:"";height:1px;background:var(--line);flex:1}
+.ssoNote{margin:0;font-size:12.5px;color:var(--mute);line-height:1.55}
+.ssoNote code{background:rgba(246,238,228,.09);padding:1px 6px;border-radius:5px;font-size:12px}
+.ssoOk{margin:0;font-size:13px;color:var(--ok);font-weight:700}
+</style>
+
 <script>
+/* ---------------------------------------------------------------
+   SOCIAL SIGN-IN CONFIG — fill these in to switch the buttons on.
+   Google : console.cloud.google.com → Credentials → OAuth client ID
+            (type "Web application"). Add your site to
+            "Authorised JavaScript origins", e.g.
+              https://7s8.github.io
+            Paste the client ID below.
+   Telegram: create a bot with @BotFather, then /setdomain to your site.
+            Paste the bot username below (no @).
+
+   NOTE: this site stores everything in the visitor's own browser and
+   has no server, so signing in only PRE-FILLS the form. It is a
+   convenience, not real authentication — the token is never verified.
+   --------------------------------------------------------------- */
+window.YLA_GOOGLE_CLIENT_ID = '';
+window.YLA_TELEGRAM_BOT     = '';
+
 (function(){
-  var tries=0;
-  var t=setInterval(function(){
-    tries++;
-    try{
-      var htx=document.querySelector('.hero.gh .htx');
-      if(htx && !htx.querySelector('.hfacts')){
-        var L=(document.documentElement.lang||'en');
-        var W={en:['Directions','Languages','Calculators','Cost'],
-               ru:['Направления','Языка','Калькулятора','Стоимость'],
-               uz:['Yo‘nalish','Til','Kalkulyator','Narx']};
-        var w=W[L]||W.en;
-        var d=document.createElement('div');
-        d.className='hfacts';
-        d.innerHTML='<div><b>8</b><span>'+w[0]+'</span></div>'+
-                    '<div><b>3</b><span>'+w[1]+'</span></div>'+
-                    '<div><b>3</b><span>'+w[2]+'</span></div>'+
-                    '<div><b>0</b><span>'+w[3]+'</span></div>';
-        htx.appendChild(d);
-      }
-    }catch(e){}
-    if(tries>400)clearInterval(t);
-  },120);
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- scroll reveal ---------- */
+  var io = null;
+  if (!RM && 'IntersectionObserver' in window) {
+    io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:.08});
+  }
+  function reveal(){
+    if (!io) return;
+    var sel = '.dir, .step, .li, .panel, .band, .cert, .rowhead';
+    var n = 0;
+    document.querySelectorAll(sel).forEach(function(el){
+      if (el.dataset.rv) return;
+      el.dataset.rv = '1';
+      el.classList.add('rv');
+      el.style.transitionDelay = ((n++ % 8) * 55) + 'ms';
+      io.observe(el);
+    });
+  }
+
+  /* ---------- social buttons ---------- */
+  var L = function(){ return document.documentElement.lang || 'en'; };
+  var TXT = {
+    en:{cont:'Continue with Google', tg:'Continue with Telegram', or:'or fill in the form',
+        setup:'Social sign-in is not configured yet. Add an OAuth client ID in index.html to switch this on.',
+        filled:'Signed in with Google. Your name and e-mail are filled in below — check them and finish the form.'},
+    ru:{cont:'Продолжить с Google', tg:'Продолжить с Telegram', or:'или заполните форму',
+        setup:'Вход через соцсети ещё не настроен. Добавьте OAuth client ID в index.html, чтобы включить его.',
+        filled:'Вход через Google выполнен. Имя и почта заполнены ниже — проверьте их и завершите форму.'},
+    uz:{cont:'Google bilan davom etish', tg:'Telegram bilan davom etish', or:'yoki formani to‘ldiring',
+        setup:'Ijtimoiy tarmoq orqali kirish hali sozlanmagan. Uni yoqish uchun index.html ga OAuth client ID qo‘shing.',
+        filled:'Google orqali kirdingiz. Ism va e-pochta quyida to‘ldirildi — tekshiring va formani yakunlang.'}
+  };
+  var W = function(){ return TXT[L()] || TXT.en; };
+
+  var GSVG = '<svg viewBox="0 0 48 48" aria-hidden="true">'+
+    '<path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.6 9.5 24 9.5z"/>'+
+    '<path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.2-.4-4.6H24v9.1h12.4c-.5 2.9-2.2 5.3-4.6 7l7.6 5.9c4.4-4.1 6.7-10.1 6.7-17.4z"/>'+
+    '<path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/>'+
+    '<path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.9l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.4 0-11.7-3.8-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+  var TSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2AABEE" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.6 8.2-1.9 8.9c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.4-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9l11.3-4.4c.5-.2 1 .1.7 1.1z"/></svg>';
+
+  function prefill(p){
+    var f = document.querySelector('form[data-form="register"]');
+    if (!f) return;
+    var set = function(n,v){ var el = f.querySelector('[name="'+n+'"]'); if (el && v && !el.value) el.value = v; };
+    set('firstName', p.given_name);
+    set('lastName',  p.family_name);
+    set('email',     p.email);
+    var box = f.querySelector('.ssoBox');
+    if (box && !box.querySelector('.ssoOk')) {
+      var ok = document.createElement('p'); ok.className = 'ssoOk'; ok.textContent = W().filled;
+      box.appendChild(ok);
+    }
+  }
+
+  function onGoogle(res){
+    try {
+      var b = res.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      prefill(JSON.parse(decodeURIComponent(escape(atob(b)))));
+    } catch(e) {}
+  }
+  window.ylaGoogleCallback = onGoogle;
+
+  var gsiLoaded = false;
+  function loadGsi(cb){
+    if (gsiLoaded) return cb();
+    var s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
+    s.onload = function(){ gsiLoaded = true; cb(); };
+    document.head.appendChild(s);
+  }
+
+  function note(box){
+    if (box.querySelector('.ssoNote')) return;
+    var p = document.createElement('p'); p.className = 'ssoNote';
+    p.innerHTML = W().setup + ' <code>YLA_GOOGLE_CLIENT_ID</code>';
+    box.appendChild(p);
+  }
+
+  function sso(){
+    var f = document.querySelector('form[data-form="register"]');
+    if (!f || f.querySelector('.ssoBox')) return;
+
+    var box = document.createElement('div'); box.className = 'ssoBox';
+    var row = document.createElement('div'); row.className = 'ssoRow';
+
+    var g = document.createElement('button');
+    g.type = 'button'; g.className = 'ssoBtn';
+    g.innerHTML = GSVG + '<span>' + W().cont + '</span>';
+    g.addEventListener('click', function(){
+      var id = window.YLA_GOOGLE_CLIENT_ID;
+      if (!id) { note(box); return; }
+      loadGsi(function(){
+        try {
+          google.accounts.id.initialize({client_id:id, callback:onGoogle});
+          google.accounts.id.prompt();
+        } catch(e) { note(box); }
+      });
+    });
+    row.appendChild(g);
+
+    var tg = document.createElement('button');
+    tg.type = 'button'; tg.className = 'ssoBtn';
+    tg.innerHTML = TSVG + '<span>' + W().tg + '</span>';
+    tg.addEventListener('click', function(){
+      var bot = window.YLA_TELEGRAM_BOT;
+      if (!bot) { note(box); return; }
+      window.open('https://oauth.telegram.org/auth?bot_id=' + encodeURIComponent(bot), '_blank', 'noopener');
+    });
+    row.appendChild(tg);
+
+    var div = document.createElement('div'); div.className = 'ssoDiv';
+    div.innerHTML = '<span>' + W().or + '</span>';
+
+    box.appendChild(row); box.appendChild(div);
+
+    var h = f.querySelector('h2');
+    if (h && h.nextSibling) f.insertBefore(box, h.nextSibling); else f.insertBefore(box, f.firstChild);
+  }
+
+  function wire(){ reveal(); sso(); }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+  window.addEventListener('hashchange', function(){ setTimeout(wire, 80); });
+
+  var mo = new MutationObserver(function(){
+    clearTimeout(window.__ylaWireT);
+    window.__ylaWireT = setTimeout(wire, 90);
+  });
+  mo.observe(document.body, {childList:true, subtree:true});
 })();
 </script>
 
