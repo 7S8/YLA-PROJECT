@@ -132,6 +132,20 @@ function landing() {
  <div class="center"><p class="kick">${esc(t('howT')).toUpperCase()}</p></div>
  <div class="steps">${[1,2,3].map(i => `<div class="step"><h3>${esc(t('s'+i+'T'))}</h3><p>${esc(t('s'+i+'P'))}</p></div>`).join('')}</div>
 </div></section>
+<section class="sec toolsSec" style="padding-top:0"><div class="in">
+ <div class="split2"><div><p class="kick">${esc(['TOOLS','ИНСТРУМЕНТЫ','VOSITALAR'][LI])}</p><h2>${esc(['Free tools, no account needed','Бесплатные инструменты без регистрации','Ro‘yxatdan o‘tmasdan bepul vositalar'][LI])}</h2></div><p class="mute">${esc(['Work out your GPA, convert grades between systems, plan an IELTS target band, and find AI assistants you can use at no cost.','Посчитайте GPA, переведите оценки между системами, спланируйте балл IELTS и найдите ИИ-помощников, которыми можно пользоваться бесплатно.','GPA hisoblang, baholarni tizimlar orasida o‘tkazing, IELTS ballini rejalashtiring va bepul ishlatish mumkin bo‘lgan sun’iy intellekt yordamchilarini toping.'][LI])}</p></div>
+ <div class="tools2">
+  <a class="gl tool2" href="#calc"><p class="kick">${esc(t('calc'))}</p>
+   <h3>${esc(['Know your numbers','Знайте свои цифры','Raqamlaringizni biling'][LI])}</h3>
+   <p>${esc(['GPA, grade conversion between systems, and an IELTS planner.','GPA, перевод оценок между системами и планировщик IELTS.','GPA, baholarni tizimlar orasida o‘tkazish va IELTS rejalashtiruvchi.'][LI])}</p>
+   <div class="pills2"><span>GPA</span><span>${esc(['Grade converter','Конвертер оценок','Baho konvertori'][LI])}</span><span>IELTS</span></div>
+   <span class="score2">3.67</span></a>
+  <a class="gl tool2 deep" href="#aitools"><p class="kick">${esc(t('aitools'))}</p>
+   <h3>${esc(['Study with AI, at no cost','Учитесь с ИИ бесплатно','Sun’iy intellekt bilan bepul o‘rganing'][LI])}</h3>
+   <p>${esc(['A curated list of assistants students can use for study, writing and research.','Подборка помощников для учёбы, письма и исследований.','O‘qish, yozish va tadqiqot uchun yordamchilar ro‘yxati.'][LI])}</p>
+   <div class="pills2"><span>Gemini</span><span>ChatGPT</span><span>DeepSeek</span><span>Claude</span><span>Perplexity</span></div></a>
+ </div>
+</div></section>
 <section class="sec demo" id="demo"><div class="in">
  <div class="center"><p class="kick">${esc(t('demoK')).toUpperCase()}</p><h2>${esc(t('demoT'))}</h2><p class="mute" style="max-width:560px;margin:0 auto">${esc(t('demoP'))}</p></div>
  <div class="demoGrid">
