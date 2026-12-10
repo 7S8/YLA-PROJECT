@@ -767,6 +767,22 @@ Be warm, practical and concise; plain text with short paragraphs or simple lists
 }
 async function ask(q) {
  q = String(q||'').trim(); if (!q || ui.busy) return;
+ /* на статическом сайте работает ключ посетителя, подключённый в этом браузере */
+ const own = window.YLA_AI && window.YLA_AI.hasKey();
+ if (!sample && own) {
+  ui.busy = true; chat.push({role:'user',content:q});
+  const hist = chat.slice(-16); chat.push({role:'assistant',content:'…'}); render(true);
+  try { chat[chat.length-1].content = await window.YLA_AI.send(hist); }
+  catch (e) {
+   const m = String(e && e.message || '');
+   chat[chat.length-1].content =
+     m === 'bad-key' ? ['The key was not accepted. Reconnect it below.','Ключ не принят. Подключите его заново ниже.','Kalit qabul qilinmadi. Uni quyida qayta ulang.'][LI]
+   : m === 'rate'    ? ['Too many requests. Wait a minute and try again.','Слишком много запросов. Подождите минуту и повторите.','Juda ko‘p so‘rov. Bir daqiqa kuting.'][LI]
+   : ['Could not get an answer: ','Не удалось получить ответ: ','Javob olinmadi: '][LI] + m;
+  }
+  finally { ui.busy = false; if (route() === 'assistant') render(true); }
+  return;
+ }
  if (!sample) { chat.push({role:'user',content:q}, {role:'assistant',content:t('aiOff')}); render(true); return; }
  ui.busy = true; chat.push({role:'user',content:q}); const msgs = chat.slice(-16); chat.push({role:'assistant',content:'…'}); render(true);
  const bubble = () => $('log')?.lastElementChild;

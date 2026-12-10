@@ -360,9 +360,10 @@ input[type=text],input[type=email],input[type=number],input[type=date],input[typ
  .shell.open .dock{z-index:10}
 }
 </style>
-<script src="standalone.js?v=12"></script>
-<script src="i18n.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="ai.js?v=1"></script>
+<script src="standalone.js?v=13"></script>
+<script src="i18n.js?v=13"></script>
+<script src="app.js?v=13"></script>
 <!-- ============ YLA THEME (dark + light, applied site-wide) ============ -->
 <style>
 /* ---------- tokens: dark ---------- */
@@ -1513,7 +1514,95 @@ window.YLA_TELEGRAM_BOT     = '';
     } catch (e) {}
   }
 
-  function wire(){ reveal(); sso(); toggles(); authLayout(); contactTabs(); gallery(); adminOut(); heroArt(); waves(); journey(); adminLink(); siteTab(); applyContent(); applyPhotos(); }
+
+  /* ---------- подключение собственного ключа к ИИ-помощнику ---------- */
+  var AIW = {
+    en: {t:'Connect your own AI key', p:'This site has no server of its own, so the assistant runs on your free Google AI key. It is stored only in this browser and goes only to Google. YLA never sees it and pays nothing.',
+         get:'Get a free key', step:'Open Google AI Studio, press Create API key, copy it and paste it here. It takes a minute.',
+         ph:'AIza…', go:'Connect', on:'Connected. Ask anything below.', off:'Disconnect',
+         bad:'The key was not accepted. Check that you copied it fully.', chk:'Checking…',
+         rate:'Google is rate limiting. Wait a minute and try again.', net:'No connection to Google.'},
+    ru: {t:'Подключите свой ключ', p:'У сайта нет своего сервера, поэтому помощник работает на вашем бесплатном ключе Google AI. Ключ хранится только в этом браузере и уходит только в Google. YLA его не видит и ни за что не платит.',
+         get:'Получить бесплатный ключ', step:'Откройте Google AI Studio, нажмите Create API key, скопируйте и вставьте сюда. Займёт минуту.',
+         ph:'AIza…', go:'Подключить', on:'Подключено. Спрашивайте ниже.', off:'Отключить',
+         bad:'Ключ не принят. Проверьте, что скопировали его целиком.', chk:'Проверяю…',
+         rate:'Google ограничил частоту. Подождите минуту.', net:'Нет связи с Google.'},
+    uz: {t:'O‘z kalitingizni ulang', p:'Saytning o‘z serveri yo‘q, shuning uchun yordamchi sizning bepul Google AI kalitingizda ishlaydi. Kalit faqat shu brauzerda saqlanadi va faqat Google ga boradi. YLA uni ko‘rmaydi va hech narsa to‘lamaydi.',
+         get:'Bepul kalit olish', step:'Google AI Studio ni oching, Create API key bosing, nusxalab bu yerga joylashtiring. Bir daqiqa.',
+         ph:'AIza…', go:'Ulash', on:'Ulandi. Quyida so‘rang.', off:'Uzish',
+         bad:'Kalit qabul qilinmadi. To‘liq nusxalaganingizni tekshiring.', chk:'Tekshirilmoqda…',
+         rate:'Google so‘rovlarni cheklamoqda. Bir daqiqa kuting.', net:'Google bilan aloqa yo‘q.'}
+  };
+
+  function aiKeyPanel() {
+    var A = window.YLA_AI;
+    var host = document.querySelector('.main');
+    if (!A || !host) return;
+    if (location.hash.replace('#', '') !== 'assistant') return;
+    if (host.querySelector('.aiKey')) return;
+    /* до регистрации раздел всё равно закрыт - панель там не нужна */
+    if (host.querySelector('.empty')) return;
+    /* если ассистент работает через Claude-версию сайта, панель не нужна */
+    if (window.claude && window.claude.__real) return;
+
+    var w = AIW[L()] || AIW.en;
+    var box = document.createElement('div');
+    box.className = 'aiKey card';
+    box.innerHTML =
+      '<h3></h3><p class="k1"></p>' +
+      '<div class="aiRow">' +
+        '<input type="password" autocomplete="off" spellcheck="false">' +
+        '<button type="button" class="btn sm aiGo"></button>' +
+        '<button type="button" class="btn ghost sm aiOff" hidden></button>' +
+      '</div>' +
+      '<p class="aiMsg"></p>' +
+      '<p class="k2"><a target="_blank" rel="noopener"></a> — <span></span></p>';
+
+    box.querySelector('h3').textContent = w.t;
+    box.querySelector('.k1').textContent = w.p;
+    var inp = box.querySelector('input');
+    inp.placeholder = w.ph;
+    var go = box.querySelector('.aiGo'); go.textContent = w.go;
+    var off = box.querySelector('.aiOff'); off.textContent = w.off;
+    var msg = box.querySelector('.aiMsg');
+    var link = box.querySelector('.k2 a');
+    link.href = A.keyUrl; link.textContent = w.get;
+    box.querySelector('.k2 span').textContent = w.step;
+
+    function paint() {
+      var has = A.hasKey();
+      off.hidden = !has;
+      inp.value = '';
+      inp.hidden = has;
+      go.hidden = has;
+      msg.style.color = has ? 'var(--ok)' : 'var(--mute)';
+      msg.textContent = has ? w.on : '';
+      box.classList.toggle('done', has);
+    }
+    paint();
+
+    go.addEventListener('click', function () {
+      var v = inp.value.trim();
+      if (!v) { msg.style.color = 'var(--rose)'; msg.textContent = w.bad; return; }
+      A.setKey(v);
+      msg.style.color = 'var(--mute)'; msg.textContent = w.chk;
+      A.check().then(function (r) {
+        if (r.ok) { paint(); return; }
+        A.clearKey();
+        msg.style.color = '#E58E8E';
+        msg.textContent = r.why === 'rate' ? w.rate
+          : /Failed to fetch|NetworkError/i.test(r.why) ? w.net : w.bad;
+      });
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+    off.addEventListener('click', function () { A.clearKey(); paint(); });
+
+    var ph = host.querySelector('.ph');
+    if (ph && ph.nextSibling) host.insertBefore(box, ph.nextSibling);
+    else host.insertBefore(box, host.firstChild);
+  }
+
+  function wire(){ reveal(); sso(); toggles(); authLayout(); contactTabs(); gallery(); adminOut(); heroArt(); waves(); journey(); adminLink(); siteTab(); applyContent(); applyPhotos(); aiKeyPanel(); }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
@@ -1786,5 +1875,18 @@ html[lang=ru] .authBody .ph h1{font-size:clamp(24px,2.3vw,34px)!important}
   border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;line-height:1}
 </style>
 
+<style>
+/* ---------- подключение ключа к ИИ-помощнику ---------- */
+.aiKey{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:20px;
+  padding:22px!important;margin-bottom:18px}
+.aiKey h3{font-size:21px;margin:0 0 8px}
+.aiKey .k1{margin:0 0 16px;color:var(--mute);font-size:15px;max-width:70ch}
+.aiRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.aiRow input{flex:1;min-width:240px;min-height:48px!important}
+.aiMsg{margin:10px 0 0;font-size:14px;font-weight:700}
+.aiKey .k2{margin:14px 0 0;font-size:13.5px;color:var(--mute)}
+.aiKey .k2 a{color:var(--rose);font-weight:800}
+.aiKey.done{border-color:rgba(143,208,166,.4)!important}
+</style>
 </body>
 </html>
