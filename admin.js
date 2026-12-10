@@ -15,8 +15,8 @@ function load() {
   try { store = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { store = {}; }
   try { content = JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch (e) { content = {}; }
 }
-function saveStore() { try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) { full(); } if (window.__snapReady) snapshotSoon('автоматически'); }
-function saveContent() { try { localStorage.setItem(CKEY, JSON.stringify(content)); } catch (e) { full(); } if (window.__snapReady) snapshotSoon('автоматически'); }
+function saveStore() { try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) { full(); } if (window.__snapReady) { snapshotSoon('автоматически'); autoPublishSoon(); } }
+function saveContent() { try { localStorage.setItem(CKEY, JSON.stringify(content)); } catch (e) { full(); } if (window.__snapReady) { snapshotSoon('автоматически'); autoPublishSoon(); } }
 function full() { alert('Хранилище браузера переполнено. Удалите часть фотографий или загружайте файлы меньшего размера.'); }
 load();
 
@@ -385,47 +385,139 @@ function viewMembers() {
 function viewPublish() {
   view.innerHTML = '';
   view.appendChild(header('publish'));
+  var P = window.YLA_PUBLISH;
 
+  /* --- одна кнопка на живой сайт --- */
   var box = el('div', 'pub');
-  box.appendChild(el('h3', null, 'Как опубликовать изменения'));
-  box.appendChild(el('p', null, 'Пока изменения живут только в этом браузере. Чтобы их увидели все посетители, сохраните файл и добавьте его в проект.'));
-  var ol = el('ol');
-  ['Нажмите «Скачать content.json».',
-   'Положите файл рядом с index.html в папке проекта.',
-   'Сделайте git add, git commit и git push.',
-   'Через минуту сайт у всех обновится.'].forEach(function (t) { ol.appendChild(el('li', null, t)); });
-  box.appendChild(ol);
-  var dl = el('button', 'btn', 'Скачать content.json'); dl.type = 'button';
-  dl.addEventListener('click', function () {
-    var out = {text: content.text || {}, photos: content.photos || {}, data: {}};
-    Object.keys(SCH).forEach(function (col) { out.data[col] = list(col); });
-    var blob = new Blob([JSON.stringify(out, null, 1)], {type: 'application/json'});
-    var a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'content.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-  });
-  box.appendChild(dl);
+  box.appendChild(el('h3', null, 'Опубликовать на сайт'));
+  box.appendChild(el('p', null, 'Отправляет тексты, фотографии и все записи в проект на GitHub. Через минуту их видят все посетители. Скачивать и переносить файл не нужно.'));
+  var goBtn = el('button', 'btn', 'Опубликовать сейчас'); goBtn.type = 'button';
+  var st = el('span', 'msg'); st.style.display = 'block'; st.style.marginTop = '12px';
+  goBtn.addEventListener('click', function () { doPublish(st, goBtn); });
+  box.appendChild(goBtn);
+  box.appendChild(st);
+  if (!P || !P.hasToken()) {
+    var warn = el('p', null, 'Сначала подключите GitHub в блоке ниже.');
+    warn.style.margin = '10px 0 0'; warn.style.color = '#E8D8C4'; warn.style.fontSize = '14px';
+    box.appendChild(warn);
+  }
   view.appendChild(box);
 
+  /* --- автосохранение --- */
+  if (P && P.hasToken()) {
+    var ca = el('div', 'card');
+    ca.appendChild(el('h3', null, 'Публиковать автоматически'));
+    ca.appendChild(el('p', 'hint', 'После каждого изменения панель подождёт полминуты и сама отправит всё на сайт. Удобно, но публикуется и то, что вы ещё не доделали.'));
+    var lab = el('label');
+    lab.style.display = 'flex'; lab.style.gap = '10px'; lab.style.alignItems = 'center';
+    lab.style.fontWeight = '700'; lab.style.cursor = 'pointer';
+    var cb = el('input'); cb.type = 'checkbox'; cb.checked = P.autoOn();
+    cb.style.width = '20px'; cb.style.height = '20px'; cb.style.minHeight = '0';
+    cb.addEventListener('change', function () { P.setAuto(cb.checked); go('publish'); });
+    lab.appendChild(cb);
+    lab.appendChild(el('span', null, 'Включить автопубликацию'));
+    ca.appendChild(lab);
+    var autoSt = el('span', 'msg'); autoSt.id = 'autoStatus';
+    ca.appendChild(autoSt);
+    view.appendChild(ca);
+  }
+
+  /* --- подключение --- */
+  var cg = el('div', 'card');
+  cg.appendChild(el('h3', null, 'Подключение к GitHub'));
+  var has = P && P.hasToken();
+  cg.appendChild(el('p', 'hint', has
+    ? (P.remembered()
+        ? 'Подключено. Токен сохранён, вводить заново не нужно.'
+        : 'Подключено до закрытия браузера.')
+    : 'Нужен токен доступа, иначе кнопка выше работать не будет. Делается один раз.'));
+
+  if (!has) {
+    var ol = el('ol');
+    ol.style.color = 'var(--mute)'; ol.style.fontSize = '14px'; ol.style.lineHeight = '1.7';
+    ['На github.com откройте Settings → Developer settings → Personal access tokens → Fine-grained tokens.',
+     'Generate new token. В Repository access выберите Only select repositories и укажите YLA-PROJECT.',
+     'В Permissions → Repository permissions поставьте Contents: Read and write. Больше ничего не включайте.',
+     'Срок действия поставьте короткий, например 90 дней. Скопируйте токен и вставьте ниже.'
+    ].forEach(function (t) { ol.appendChild(el('li', null, t)); });
+    cg.appendChild(ol);
+  }
+
+  var labT = el('label', 'f');
+  labT.style.maxWidth = '520px';
+  labT.appendChild(el('span', null, has ? 'Заменить токен' : 'Токен доступа'));
+  var ti = el('input'); ti.type = 'password'; ti.placeholder = 'github_pat_…';
+  ti.autocomplete = 'off';
+  labT.appendChild(ti);
+  cg.appendChild(labT);
+
+  var remLab = el('label');
+  remLab.style.display = 'flex'; remLab.style.gap = '10px'; remLab.style.alignItems = 'center';
+  remLab.style.margin = '12px 0'; remLab.style.fontSize = '14px'; remLab.style.cursor = 'pointer';
+  var rem = el('input'); rem.type = 'checkbox'; rem.checked = true;
+  rem.style.width = '19px'; rem.style.height = '19px'; rem.style.minHeight = '0';
+  remLab.appendChild(rem);
+  remLab.appendChild(el('span', null, 'Запомнить на этом компьютере'));
+  cg.appendChild(remLab);
+
+  var bar2 = el('div', 'bar');
+  var saveT = el('button', 'btn sm', 'Подключить'); saveT.type = 'button';
+  var st2 = el('span', 'msg');
+  saveT.addEventListener('click', function () {
+    var v = ti.value.trim();
+    if (!v) { st2.style.color = 'var(--bad)'; st2.textContent = 'Вставьте токен.'; return; }
+    P.setToken(v, rem.checked);
+    ti.value = '';
+    st2.style.color = 'var(--mute)'; st2.textContent = 'Проверяю…';
+    P.check().then(function (r) {
+      if (r.ok) {
+        st2.style.color = 'var(--ok)';
+        st2.textContent = 'Готово. Кнопка «Опубликовать сейчас» теперь работает.';
+        setTimeout(function () { go('publish'); }, 1100);
+      } else {
+        P.clearToken();
+        st2.style.color = 'var(--bad)';
+        st2.textContent = r.why;
+      }
+    });
+  });
+  bar2.appendChild(saveT);
+  if (has) {
+    var rmT = el('button', 'btn danger sm', 'Отключить'); rmT.type = 'button';
+    rmT.addEventListener('click', function () {
+      if (!confirm('Удалить токен из этого браузера?')) return;
+      P.clearToken(); P.setAuto(false); go('publish');
+    });
+    bar2.appendChild(rmT);
+  }
+  bar2.appendChild(st2);
+  cg.appendChild(bar2);
+  view.appendChild(cg);
+
+  /* --- вручную --- */
   var c = el('div', 'card');
-  c.appendChild(el('h3', null, 'Загрузить файл обратно'));
-  c.appendChild(el('p', 'hint', 'Если вы редактируете с другого компьютера, откройте здесь сохранённый content.json.'));
-  var imp = el('label', 'btn ghost sm', 'Выбрать content.json');
+  c.appendChild(el('h3', null, 'Вручную, без GitHub'));
+  c.appendChild(el('p', 'hint', 'Скачайте файл, положите рядом с index.html и сделайте git push.'));
+  var dl = el('button', 'btn ghost sm', 'Скачать content.json'); dl.type = 'button';
+  dl.addEventListener('click', function () {
+    snapshotNow('перед выгрузкой');
+    var a2 = el('a');
+    a2.href = URL.createObjectURL(new Blob([JSON.stringify(exportObj(), null, 1)], {type: 'application/json'}));
+    a2.download = 'content.json';
+    document.body.appendChild(a2); a2.click(); a2.remove();
+    setTimeout(function () { URL.revokeObjectURL(a2.href); }, 4000);
+  });
+  c.appendChild(dl);
+  var imp = el('label', 'btn ghost sm', 'Загрузить content.json');
+  imp.style.marginLeft = '10px';
   var fi = el('input'); fi.type = 'file'; fi.accept = 'application/json'; fi.hidden = true;
   fi.addEventListener('change', function (e) {
     var f = e.target.files[0]; if (!f) return;
     var fr = new FileReader();
     fr.onload = function () {
       try {
-        var j = JSON.parse(fr.result);
-        content.text = j.text || {}; content.photos = j.photos || {};
-        saveContent();
-        if (j.data) {
-          Object.keys(j.data).forEach(function (col) {
-            list(col).forEach(function (it) { del(col, it.id); });
-            (j.data[col] || []).forEach(function (it) { put(col, it.id || newId(), it); });
-          });
-        }
+        snapshotNow('перед загрузкой файла');
+        restoreSnap(JSON.parse(fr.result));
         alert('Файл загружен.');
         go('publish');
       } catch (err) { alert('Это не похоже на content.json'); }
@@ -435,19 +527,40 @@ function viewPublish() {
   imp.appendChild(fi);
   c.appendChild(imp);
   view.appendChild(c);
-
-  var c2 = el('div', 'card');
-  c2.appendChild(el('h3', null, 'Сбросить мои правки'));
-  c2.appendChild(el('p', 'hint', 'Удаляет тексты и фото, изменённые в этом браузере. Записи мероприятий и новостей не трогает.'));
-  var rs = el('button', 'btn danger sm', 'Сбросить'); rs.type = 'button';
-  rs.addEventListener('click', function () {
-    if (!confirm('Удалить все правки текстов и фото в этом браузере?')) return;
-    content = {}; saveContent(); alert('Готово.'); go('site');
-  });
-  c2.appendChild(rs);
-  view.appendChild(c2);
 }
 
+/* общий путь публикации, используется кнопкой и автосохранением */
+function doPublish(statusEl, btn) {
+  var P = window.YLA_PUBLISH;
+  if (!P) return;
+  snapshotNow('перед публикацией');
+  if (btn) btn.disabled = true;
+  if (statusEl) { statusEl.style.color = 'var(--mute)'; statusEl.textContent = 'Публикую…'; }
+  return P.send(exportObj()).then(function (r) {
+    if (btn) btn.disabled = false;
+    if (!statusEl) return r;
+    if (r.ok) {
+      statusEl.style.color = 'var(--ok)';
+      statusEl.textContent = 'Опубликовано (' + bytes(r.size) + '). Сайт обновится у всех примерно через минуту.';
+    } else {
+      statusEl.style.color = 'var(--bad)';
+      statusEl.textContent = 'Не удалось: ' + r.why;
+    }
+    return r;
+  });
+}
+
+/* автопубликация: ждём, пока перестанут править, потом отправляем */
+var autoTimer = null;
+function autoPublishSoon() {
+  var P = window.YLA_PUBLISH;
+  if (!P || !P.hasToken() || !P.autoOn()) return;
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(function () {
+    var el2 = document.getElementById('autoStatus');
+    doPublish(el2 || null, null);
+  }, 30000);
+}
 
 /* ================= BACKUPS ================= */
 var BKEY = 'yla-backups-v1';
