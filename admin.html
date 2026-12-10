@@ -68,6 +68,13 @@ aside button.nav{display:flex;align-items:center;justify-content:space-between;g
 aside button.nav:hover{background:rgba(246,238,228,.09)}
 aside button.nav.on{background:rgba(246,238,228,.16);color:#F6EEE4}
 aside button.nav i{font-style:normal;font-size:12px;opacity:.6}
+.adLang,.lgLang{display:flex;gap:3px;background:rgba(246,238,228,.1);border-radius:999px;padding:4px;
+  width:max-content;margin:4px 10px 2px}
+.lgLang{margin:0 0 4px}
+.adLang button,.lgLang button{border:0;background:none;cursor:pointer;border-radius:999px;
+  padding:6px 12px;font:800 11.5px Manrope;color:rgba(246,238,228,.6);min-height:0}
+.lgLang button{color:var(--mute)}
+.adLang button.on,.lgLang button.on{background:#F6EEE4;color:#2A0C11}
 .railEnd{margin-top:auto;display:grid;gap:8px;padding-top:16px}
 .railEnd .btn{width:100%}
 
@@ -126,44 +133,53 @@ code{background:var(--panel2);padding:2px 7px;border-radius:6px;font-size:13.5px
 
 <div id="login">
   <form novalidate>
-    <h1>Админ-панель YLA</h1>
-    <p class="sub">Вход только для команды YLA.</p>
-    <label class="f"><span>Имя пользователя</span><input type="text" name="u" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
-    <label class="f"><span>Пароль</span><input type="password" name="p" autocomplete="current-password"></label>
-    <button class="btn" type="submit">Войти</button>
+    <div class="lgLang">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ru">RU</button>
+      <button type="button" data-lang="uz">UZ</button>
+    </div>
+    <h1 data-t="lgTitle"></h1>
+    <p class="sub" data-t="lgSub"></p>
+    <label class="f"><span data-t="lgUser"></span><input type="text" name="u" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label class="f"><span data-t="lgPass"></span><input type="password" name="p" autocomplete="current-password"></label>
+    <button class="btn" type="submit" data-t="lgGo"></button>
     <p class="err" hidden></p>
-    <p class="note">Проверка выполняется в браузере — это защита от случайного захода, а не настоящая безопасность. Любой, кто откроет инструменты разработчика, сможет её обойти.</p>
-    <a href="./">← На сайт</a>
+    <a href="./" data-t="lgBack"></a>
   </form>
 </div>
 
 <div id="app">
   <aside>
     <a class="brand" href="./"><span class="crest"></span>YLA ADMIN</a>
-    <div class="ngrp">Сайт</div>
-    <button class="nav" data-v="site">Тексты страницы</button>
-    <button class="nav" data-v="photos">Фотографии</button>
-    <div class="ngrp">Содержимое</div>
-    <button class="nav" data-v="events">Мероприятия <i></i></button>
-    <button class="nav" data-v="news">Новости <i></i></button>
-    <button class="nav" data-v="mentors">Менторы <i></i></button>
-    <button class="nav" data-v="opportunities">Возможности <i></i></button>
-    <button class="nav" data-v="volunteering">Волонтёрство <i></i></button>
-    <button class="nav" data-v="partners">Партнёры <i></i></button>
-    <div class="ngrp">Люди</div>
-    <button class="nav" data-v="members">Участники <i></i></button>
-    <div class="ngrp">Публикация</div>
-    <button class="nav" data-v="backups">Резервные копии <i></i></button>
-    <button class="nav" data-v="publish">Опубликовать</button>
+    <div class="adLang">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ru">RU</button>
+      <button type="button" data-lang="uz">UZ</button>
+    </div>
+    <div class="ngrp" data-t="grpSite"></div>
+    <button class="nav" data-v="site"><span></span></button>
+    <button class="nav" data-v="photos"><span></span></button>
+    <div class="ngrp" data-t="grpContent"></div>
+    <button class="nav" data-v="events"><span></span><i></i></button>
+    <button class="nav" data-v="news"><span></span><i></i></button>
+    <button class="nav" data-v="mentors"><span></span><i></i></button>
+    <button class="nav" data-v="opportunities"><span></span><i></i></button>
+    <button class="nav" data-v="volunteering"><span></span><i></i></button>
+    <button class="nav" data-v="partners"><span></span><i></i></button>
+    <div class="ngrp" data-t="grpPeople"></div>
+    <button class="nav" data-v="members"><span></span><i></i></button>
+    <div class="ngrp" data-t="grpPublish"></div>
+    <button class="nav" data-v="backups"><span></span><i></i></button>
+    <button class="nav" data-v="publish"><span></span></button>
     <div class="railEnd">
-      <button class="btn ghost sm" id="theme">Светлая тема</button>
-      <button class="btn ghost sm" id="out">Выйти</button>
+      <button class="btn ghost sm" id="theme"></button>
+      <button class="btn ghost sm" id="out" data-t="signOut"></button>
     </div>
   </aside>
   <main><div id="view"></div></main>
 </div>
 
 <script src="publish.js?v=1"></script>
-<script src="admin.js?v=3"></script>
+<script src="admin.js?v=4"></script>
 </body>
 </html>

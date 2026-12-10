@@ -7,6 +7,186 @@
 (function () {
 'use strict';
 
+/* ---------------- язык панели ---------------- */
+var LKEY = 'yla-admin-lang';
+var LANG = 'ru';
+try { var sv = localStorage.getItem(LKEY); if (sv === 'en' || sv === 'ru' || sv === 'uz') LANG = sv; } catch (e) {}
+
+var TR = {
+  lgTitle:   ['YLA admin panel', 'Админ-панель YLA', 'YLA admin paneli'],
+  lgSub:     ['For the YLA team only.', 'Вход только для команды YLA.', 'Faqat YLA jamoasi uchun.'],
+  lgUser:    ['User name', 'Имя пользователя', 'Foydalanuvchi nomi'],
+  lgPass:    ['Password', 'Пароль', 'Parol'],
+  lgGo:      ['Sign in', 'Войти', 'Kirish'],
+  lgBack:    ['← Back to the site', '← На сайт', '← Saytga qaytish'],
+  lgBad:     ['Wrong user name or password.', 'Неверное имя пользователя или пароль.', 'Foydalanuvchi nomi yoki parol xato.'],
+  lgHttps:   ['This page needs https for sign-in to work.', 'Нужен https, иначе проверка пароля не работает.', 'Kirish ishlashi uchun https kerak.'],
+
+  grpSite:   ['Site', 'Сайт', 'Sayt'],
+  grpContent:['Content', 'Содержимое', 'Kontent'],
+  grpPeople: ['People', 'Люди', 'Odamlar'],
+  grpPublish:['Publishing', 'Публикация', 'Nashr qilish'],
+  signOut:   ['Sign out', 'Выйти', 'Chiqish'],
+  themeLight:['Light theme', 'Светлая тема', 'Kunduzgi mavzu'],
+  themeDark: ['Dark theme', 'Тёмная тема', 'Tungi mavzu'],
+
+  site:      ['Page text', 'Тексты страницы', 'Sahifa matni'],
+  photos:    ['Photos', 'Фотографии', 'Suratlar'],
+  events:    ['Events', 'Мероприятия', 'Tadbirlar'],
+  news:      ['News', 'Новости', 'Yangiliklar'],
+  mentors:   ['Mentors', 'Менторы', 'Mentorlar'],
+  opportunities:['Opportunities', 'Возможности', 'Imkoniyatlar'],
+  volunteering:['Volunteering', 'Волонтёрство', 'Ko‘ngillilik'],
+  partners:  ['Partners', 'Партнёры', 'Hamkorlar'],
+  members:   ['Members', 'Участники', 'Ishtirokchilar'],
+  backups:   ['Backups', 'Резервные копии', 'Zaxira nusxalar'],
+  publish:   ['Publish', 'Опубликовать', 'Nashr qilish'],
+
+  subSite:   ['Headings and labels on the home page. Each language is edited separately.',
+              'Заголовки и подписи на главной странице. Каждый язык редактируется отдельно.',
+              'Bosh sahifadagi sarlavhalar va yozuvlar. Har bir til alohida tahrirlanadi.'],
+  subPhotos: ['The hero photo and the "Our work" gallery. Pictures are shrunk to 1600px.',
+              'Фото в шапке и галерея «Наша работа». Снимки уменьшаются до 1600px.',
+              'Sarlavha surati va «Bizning ishimiz» galereyasi. Suratlar 1600px gacha kichraytiriladi.'],
+  subMembers:['People who registered in this browser. View only.',
+              'Люди, зарегистрировавшиеся в этом браузере. Только просмотр.',
+              'Shu brauzerda ro‘yxatdan o‘tganlar. Faqat ko‘rish.'],
+  subPublish:['One button and the site updates for everyone.',
+              'Нажмите одну кнопку — и сайт обновится у всех.',
+              'Bitta tugma — va sayt hammada yangilanadi.'],
+  subBackups:['Copies of the site state. Made automatically, kept in this browser.',
+              'Копии состояния сайта. Создаются автоматически и хранятся в этом браузере.',
+              'Sayt holatining nusxalari. Avtomatik yaratiladi va shu brauzerda saqlanadi.'],
+
+  editLang:  ['Editing language', 'Язык редактирования', 'Tahrir tili'],
+  blockHome: ['Home page', 'Главная страница', 'Bosh sahifa'],
+  blockDirs: ['The eight directions', 'Восемь направлений', 'Sakkiz yo‘nalish'],
+  keepEmpty: ['leave empty to keep the original', 'оставьте пустым — останется как есть', 'bo‘sh qoldiring — asli qoladi'],
+  saved:     ['Saved', 'Сохранено', 'Saqlandi'],
+
+  add:       ['+ Add', '+ Добавить', '+ Qo‘shish'],
+  edit:      ['Edit', 'Изменить', 'O‘zgartirish'],
+  remove:    ['Delete', 'Удалить', 'O‘chirish'],
+  save:      ['Save', 'Сохранить', 'Saqlash'],
+  cancel:    ['Cancel', 'Отмена', 'Bekor qilish'],
+  newRec:    ['New record', 'Новая запись', 'Yangi yozuv'],
+  editRec:   ['Editing', 'Редактирование', 'Tahrirlash'],
+  nothing:   ['Nothing here yet. Press Add.', 'Пока ничего нет. Нажмите «Добавить».', 'Hozircha bo‘sh. «Qo‘shish» ni bosing.'],
+  noMembers: ['Nobody has registered in this browser yet.', 'В этом браузере ещё никто не зарегистрировался.', 'Bu brauzerda hali hech kim ro‘yxatdan o‘tmagan.'],
+  noName:    ['(no title)', '(без названия)', '(nomsiz)'],
+  sample:    ['sample', 'пример', 'namuna'],
+  confirmDel:['Delete this? It cannot be undone.', 'Удалить? Это нельзя отменить.', 'O‘chirilsinmi? Buni qaytarib bo‘lmaydi.'],
+  fillFirst: ['Please fill in the first field.', 'Заполните первое поле.', 'Birinchi maydonni to‘ldiring.'],
+
+  heroPhoto: ['Hero photo', 'Фото в шапке', 'Sarlavha surati'],
+  workGal:   ['"Our work" gallery', 'Галерея «Наша работа»', '«Bizning ishimiz» galereyasi'],
+  choose:    ['Choose a file', 'Выбрать файл', 'Fayl tanlash'],
+  addPhotos: ['Add photos', 'Добавить фото', 'Surat qo‘shish'],
+  picsNote:  ['Photos live in this browser. Press Publish to show them to everyone. Keep about ten in the gallery.',
+              'Фото хранятся в этом браузере. Чтобы их увидели все, нажмите «Опубликовать». В галерее держите примерно до 10 снимков.',
+              'Suratlar shu brauzerda saqlanadi. Hamma ko‘rishi uchun «Nashr qilish» ni bosing. Galereyada taxminan 10 tagacha saqlang.'],
+
+  pubNow:    ['Publish now', 'Опубликовать сейчас', 'Hozir nashr qilish'],
+  pubTitle:  ['Publish to the site', 'Опубликовать на сайт', 'Saytga nashr qilish'],
+  pubText:   ['Sends the text, the photos and every record to the project on GitHub. Everyone sees them in about a minute. No file to move.',
+              'Отправляет тексты, фотографии и все записи в проект на GitHub. Через минуту их видят все посетители. Переносить файл не нужно.',
+              'Matn, suratlar va barcha yozuvlarni GitHub loyihasiga yuboradi. Bir daqiqada hamma ko‘radi. Fayl ko‘chirish shart emas.'],
+  pubFirst:  ['Connect GitHub below first.', 'Сначала подключите GitHub в блоке ниже.', 'Avval quyida GitHub ni ulang.'],
+  pubGoing:  ['Publishing…', 'Публикую…', 'Nashr qilinmoqda…'],
+  pubDone:   ['Published. The site updates for everyone in about a minute.',
+              'Опубликовано. Сайт обновится у всех примерно через минуту.',
+              'Nashr qilindi. Sayt bir daqiqada hammada yangilanadi.'],
+  pubFail:   ['Failed: ', 'Не удалось: ', 'Bo‘lmadi: '],
+  autoTitle: ['Publish automatically', 'Публиковать автоматически', 'Avtomatik nashr qilish'],
+  autoText:  ['Half a minute after your last change the panel sends everything by itself. Convenient, but unfinished edits go out too.',
+              'Через полминуты после последней правки панель отправит всё сама. Удобно, но публикуется и то, что вы ещё не доделали.',
+              'Oxirgi tahrirdan yarim daqiqa o‘tib panel hammasini o‘zi yuboradi. Qulay, lekin tugallanmagan tahrir ham chiqadi.'],
+  autoOnLbl: ['Turn automatic publishing on', 'Включить автопубликацию', 'Avtomatik nashrni yoqish'],
+
+  ghTitle:   ['GitHub connection', 'Подключение к GitHub', 'GitHub ulanishi'],
+  ghNeed:    ['A token is needed, otherwise the button above will not work. Done once.',
+              'Нужен токен доступа, иначе кнопка выше работать не будет. Делается один раз.',
+              'Token kerak, aks holda yuqoridagi tugma ishlamaydi. Bir marta qilinadi.'],
+  ghOkKept:  ['Connected. The token is saved, no need to enter it again.',
+              'Подключено. Токен сохранён, вводить заново не нужно.',
+              'Ulandi. Token saqlandi, qayta kiritish shart emas.'],
+  ghOkTemp:  ['Connected until the browser closes.', 'Подключено до закрытия браузера.', 'Brauzer yopilguncha ulangan.'],
+  ghToken:   ['Access token', 'Токен доступа', 'Kirish tokeni'],
+  ghReplace: ['Replace token', 'Заменить токен', 'Tokenni almashtirish'],
+  ghRemember:['Remember on this computer', 'Запомнить на этом компьютере', 'Shu kompyuterda eslab qolish'],
+  ghConnect: ['Connect', 'Подключить', 'Ulash'],
+  ghDisc:    ['Disconnect', 'Отключить', 'Uzish'],
+  ghPaste:   ['Paste the token.', 'Вставьте токен.', 'Tokenni joylashtiring.'],
+  ghCheck:   ['Checking…', 'Проверяю…', 'Tekshirilmoqda…'],
+  ghReady:   ['Done. The Publish button works now.', 'Готово. Кнопка «Опубликовать сейчас» теперь работает.', 'Tayyor. Endi nashr tugmasi ishlaydi.'],
+  ghConfirm: ['Remove the token from this browser?', 'Удалить токен из этого браузера?', 'Tokenni shu brauzerdan o‘chirilsinmi?'],
+  ghStep1:   ['On github.com open Settings → Developer settings → Personal access tokens → Fine-grained tokens.',
+              'На github.com откройте Settings → Developer settings → Personal access tokens → Fine-grained tokens.',
+              'github.com da Settings → Developer settings → Personal access tokens → Fine-grained tokens ni oching.'],
+  ghStep2:   ['Generate new token. Under Repository access pick Only select repositories and choose YLA-PROJECT.',
+              'Generate new token. В Repository access выберите Only select repositories и укажите YLA-PROJECT.',
+              'Generate new token. Repository access da Only select repositories ni tanlab, YLA-PROJECT ni ko‘rsating.'],
+  ghStep3:   ['Under Permissions → Repository permissions set Contents: Read and write. Nothing else.',
+              'В Permissions → Repository permissions поставьте Contents: Read and write. Больше ничего.',
+              'Permissions → Repository permissions da Contents: Read and write qo‘ying. Boshqa hech narsa.'],
+  ghStep4:   ['Copy the token and paste it below.', 'Скопируйте токен и вставьте ниже.', 'Tokenni nusxalab, quyiga joylashtiring.'],
+
+  manTitle:  ['By hand, without GitHub', 'Вручную, без GitHub', 'Qo‘lda, GitHub siz'],
+  manText:   ['Download the file, put it next to index.html and run git push.',
+              'Скачайте файл, положите рядом с index.html и сделайте git push.',
+              'Faylni yuklab oling, index.html yoniga qo‘ying va git push qiling.'],
+  dlFile:    ['Download content.json', 'Скачать content.json', 'content.json yuklab olish'],
+  upFile:    ['Load content.json', 'Загрузить content.json', 'content.json yuklash'],
+  loaded:    ['File loaded.', 'Файл загружен.', 'Fayl yuklandi.'],
+  notJson:   ['That does not look like content.json', 'Это не похоже на content.json', 'Bu content.json ga o‘xshamaydi'],
+
+  bkNow:     ['Save a copy now', 'Сохранить копию', 'Hozir nusxa saqlash'],
+  bkNowT:    ['Make a copy now', 'Сделать копию сейчас', 'Hozir nusxa olish'],
+  bkNote:    ['Copies are made automatically on every change and before publishing. The last 12 are kept in this browser.',
+              'Копии создаются сами при каждом изменении и перед публикацией. Хранятся последние 12 в этом браузере.',
+              'Nusxalar har o‘zgarishda va nashrdan oldin avtomatik olinadi. Oxirgi 12 tasi shu brauzerda saqlanadi.'],
+  bkDl:      ['Download as a file', 'Скачать копию файлом', 'Fayl sifatida yuklab olish'],
+  bkNone:    ['No copies yet.', 'Копий пока нет.', 'Hozircha nusxa yo‘q.'],
+  bkRestore: ['Restore', 'Восстановить', 'Tiklash'],
+  bkDown:    ['Download', 'Скачать', 'Yuklab olish'],
+  bkConfirm: ['Restore this state? Current edits will be replaced.', 'Вернуть это состояние? Текущие правки будут заменены.', 'Shu holat tiklansinmi? Joriy tahrirlar almashtiriladi.'],
+  bkDone:    ['Restored.', 'Восстановлено.', 'Tiklandi.'],
+  bkManual:  ['manual', 'вручную', 'qo‘lda'],
+  bkAuto:    ['automatic', 'автоматически', 'avtomatik'],
+  bkBefore:  ['before publishing', 'перед публикацией', 'nashrdan oldin'],
+  bkBeforeR: ['before restoring', 'перед восстановлением', 'tiklashdan oldin'],
+  storageFull:['Browser storage is full. Remove some photos or use smaller files.',
+              'Хранилище браузера переполнено. Удалите часть фотографий или загружайте файлы меньше.',
+              'Brauzer xotirasi to‘ldi. Bir qism suratni o‘chiring yoki kichikroq fayl yuklang.']
+};
+function tr(k) {
+  var row = TR[k];
+  if (!row) return k;
+  return row[LANG === 'en' ? 0 : LANG === 'uz' ? 2 : 1];
+}
+function paintStatic() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = tr(e.dataset.t); });
+  document.querySelectorAll('aside button.nav').forEach(function (b) {
+    var sp = b.querySelector('span');
+    if (sp) sp.textContent = tr(b.dataset.v);
+  });
+  document.querySelectorAll('.adLang button,.lgLang button').forEach(function (b) {
+    b.classList.toggle('on', b.dataset.lang === LANG);
+  });
+  paintTheme();
+}
+function setLang(v) {
+  LANG = v;
+  try { localStorage.setItem(LKEY, v); } catch (e) {}
+  paintStatic();
+  if (appEl.classList.contains('on')) go(cur);
+}
+document.querySelectorAll('.adLang button,.lgLang button').forEach(function (b) {
+  b.addEventListener('click', function () { setLang(b.dataset.lang); });
+});
+
+
 /* ---------------- storage ---------------- */
 var SKEY = 'yla-standalone-v1';
 var CKEY = 'yla-content-v1';
@@ -15,9 +195,9 @@ function load() {
   try { store = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { store = {}; }
   try { content = JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch (e) { content = {}; }
 }
-function saveStore() { try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) { full(); } if (window.__snapReady) { snapshotSoon('автоматически'); autoPublishSoon(); } }
-function saveContent() { try { localStorage.setItem(CKEY, JSON.stringify(content)); } catch (e) { full(); } if (window.__snapReady) { snapshotSoon('автоматически'); autoPublishSoon(); } }
-function full() { alert('Хранилище браузера переполнено. Удалите часть фотографий или загружайте файлы меньшего размера.'); }
+function saveStore() { try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) { full(); } if (window.__snapReady) { snapshotSoon(tr('bkAuto')); autoPublishSoon(); } }
+function saveContent() { try { localStorage.setItem(CKEY, JSON.stringify(content)); } catch (e) { full(); } if (window.__snapReady) { snapshotSoon(tr('bkAuto')); autoPublishSoon(); } }
+function full() { alert(tr('storageFull')); }
 load();
 
 function list(col) {
@@ -48,12 +228,12 @@ loginEl.querySelector('form').addEventListener('submit', function (ev) {
   ev.preventDefault();
   var f = ev.target, err = loginEl.querySelector('.err');
   Promise.all([sha(SALT + f.u.value.trim().toLowerCase()), sha(SALT + f.p.value)]).then(function (h) {
-    if (h[0] === null) { err.textContent = 'Нужен https, иначе проверка пароля не работает.'; err.hidden = false; return; }
+    if (h[0] === null) { err.textContent = tr('lgHttps'); err.hidden = false; return; }
     if (h[0] === U_HASH && h[1] === P_HASH) {
       try { sessionStorage.setItem('yla-admin-ok', '1'); } catch (e) {}
       openApp();
     } else {
-      err.textContent = 'Неверное имя пользователя или пароль.'; err.hidden = false;
+      err.textContent = tr('lgBad'); err.hidden = false;
       f.p.value = ''; f.p.focus();
     }
   });
@@ -67,7 +247,7 @@ document.getElementById('out').addEventListener('click', function () {
 var themeBtn = document.getElementById('theme');
 function paintTheme() {
   var d = document.documentElement.getAttribute('data-theme') !== 'light';
-  themeBtn.textContent = d ? 'Светлая тема' : 'Тёмная тема';
+  themeBtn.textContent = d ? tr('themeLight') : tr('themeDark');
 }
 try { var th = localStorage.getItem('yla-theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}
 paintTheme();
@@ -90,19 +270,6 @@ var SCH = {
   volunteering:  [['title','Название','text'],['deadline','Дедлайн','date'],['tasks','Задачи','area'],['req','Требования','area']],
   partners:      [['name','Название','text'],['type','Тип','text'],['link','Ссылка','url'],['desc','Описание','area']]
 };
-var TITLES = {
-  site:'Тексты страницы', photos:'Фотографии', events:'Мероприятия', news:'Новости',
-  mentors:'Менторы', opportunities:'Возможности', volunteering:'Волонтёрство',
-  partners:'Партнёры', members:'Участники', publish:'Опубликовать', backups:'Резервные копии'
-};
-var SUBS = {
-  site:'Заголовки и подписи на главной странице. Каждый язык редактируется отдельно.',
-  photos:'Фото в шапке и галерея «Наша работа». Снимки уменьшаются до 1600px.',
-  members:'Люди, зарегистрировавшиеся в этом браузере. Только просмотр.',
-  publish:'Нажмите одну кнопку — и сайт обновится у всех.',
-  backups:'Копии состояния сайта. Создаются автоматически и хранятся в этом браузере.'
-};
-
 /* ---------------- content helpers ---------------- */
 function cText() { content.text = content.text || {}; return content.text; }
 function cPhotos() { content.photos = content.photos || {}; return content.photos; }
@@ -148,15 +315,16 @@ function el(tag, cls, text) {
 function header(key, right) {
   var ph = el('div', 'ph');
   var l = el('div');
-  l.appendChild(el('h1', null, TITLES[key]));
-  if (SUBS[key]) l.appendChild(el('p', null, SUBS[key]));
+  l.appendChild(el('h1', null, tr(key)));
+  var sk = 'sub' + key.charAt(0).toUpperCase() + key.slice(1);
+  if (TR[sk]) l.appendChild(el('p', null, tr(sk)));
   ph.appendChild(l);
   if (right) ph.appendChild(right);
   return ph;
 }
 function flash(node, text) {
   var m = node.querySelector('.msg') || node.appendChild(el('span', 'msg'));
-  m.textContent = text || 'Сохранено';
+  m.textContent = text || tr('saved');
   setTimeout(function () { m.textContent = ''; }, 1500);
 }
 
@@ -180,7 +348,7 @@ var editLang = 'ru';
 function viewSite() {
   view.innerHTML = '';
   var sel = el('label', 'f');
-  sel.appendChild(el('span', null, 'Язык редактирования'));
+  sel.appendChild(el('span', null, tr('editLang')));
   var s = el('select');
   [['en','English'],['ru','Русский'],['uz','O‘zbekcha']].forEach(function (o) {
     var op = el('option', null, o[1]); op.value = o[0]; s.appendChild(op);
@@ -201,7 +369,7 @@ function viewSite() {
       lab.appendChild(el('span', null, f[1]));
       var i = el('input'); i.type = 'text';
       i.value = tGet(f[0], editLang);
-      i.placeholder = 'оставьте пустым — останется как есть';
+      i.placeholder = tr('keepEmpty');
       i.addEventListener('input', function () { tSet(f[0], editLang, i.value.trim()); flash(c); });
       lab.appendChild(i);
       g.appendChild(lab);
@@ -210,13 +378,13 @@ function viewSite() {
     c.appendChild(el('span', 'msg'));
     view.appendChild(c);
   }
-  block('Главная страница', FIELDS);
+  block(tr('blockHome'), FIELDS);
   var dirItems = [];
   DIRIDS.forEach(function (id, n) {
-    dirItems.push(['dir.' + id + '.name', (n + 1) + '. Название']);
-    dirItems.push(['dir.' + id + '.tag', (n + 1) + '. Подпись']);
+    dirItems.push(['dir.' + id + '.name', (n + 1) + '. ' + tr('site')]);
+    dirItems.push(['dir.' + id + '.tag', (n + 1) + '. tagline']);
   });
-  block('Восемь направлений', dirItems);
+  block(tr('blockDirs'), dirItems);
 }
 
 /* --- photos --- */
@@ -224,16 +392,16 @@ function viewPhotos() {
   view.innerHTML = '';
   view.appendChild(header('photos'));
   var c = el('div', 'card');
-  c.appendChild(el('p', 'hint', 'Фото хранятся в этом браузере. Чтобы их увидели все, нажмите «Опубликовать» и добавьте файл в проект. В галерее держите примерно до 10 снимков.'));
+  c.appendChild(el('p', 'hint', tr('picsNote')));
 
   var p = cPhotos();
 
   var row1 = el('div', 'picRow');
-  row1.appendChild(el('b', null, 'Фото в шапке'));
+  row1.appendChild(el('b', null, tr('heroPhoto')));
   var t1 = el('div', 'thumb big');
   if (p.hero) t1.style.backgroundImage = 'url("' + p.hero + '")';
   row1.appendChild(t1);
-  var add1 = el('label', 'btn ghost sm', 'Выбрать файл');
+  var add1 = el('label', 'btn ghost sm', tr('choose'));
   var in1 = el('input'); in1.type = 'file'; in1.accept = 'image/*'; in1.hidden = true;
   in1.addEventListener('change', function (e) {
     var f = e.target.files[0]; if (!f) return;
@@ -241,7 +409,7 @@ function viewPhotos() {
   });
   add1.appendChild(in1); row1.appendChild(add1);
   if (p.hero) {
-    var rm1 = el('button', 'btn ghost sm', 'Удалить');
+    var rm1 = el('button', 'btn ghost sm', tr('remove'));
     rm1.type = 'button';
     rm1.addEventListener('click', function () { delete p.hero; saveContent(); viewPhotos(); });
     row1.appendChild(rm1);
@@ -249,7 +417,7 @@ function viewPhotos() {
   c.appendChild(row1);
 
   var row2 = el('div', 'picRow');
-  row2.appendChild(el('b', null, 'Галерея «Наша работа»'));
+  row2.appendChild(el('b', null, tr('workGal')));
   var strip = el('div', 'strip');
   var work = p.work || [];
   work.forEach(function (src, n) {
@@ -260,7 +428,7 @@ function viewPhotos() {
     t.appendChild(x); strip.appendChild(t);
   });
   row2.appendChild(strip);
-  var add2 = el('label', 'btn ghost sm', 'Добавить фото');
+  var add2 = el('label', 'btn ghost sm', tr('addPhotos'));
   var in2 = el('input'); in2.type = 'file'; in2.accept = 'image/*'; in2.multiple = true; in2.hidden = true;
   in2.addEventListener('change', function (e) {
     var files = Array.prototype.slice.call(e.target.files), left = files.length;
@@ -299,14 +467,14 @@ function fieldInput(f, val) {
 
 function viewCol(col) {
   view.innerHTML = '';
-  var addBtn = el('button', 'btn', '+ Добавить');
+  var addBtn = el('button', 'btn', tr('add'));
   addBtn.type = 'button';
   addBtn.addEventListener('click', function () { editing = {__new: true}; viewCol(col); });
   view.appendChild(header(col, editing ? null : addBtn));
 
   if (editing) {
     var c = el('div', 'card');
-    c.appendChild(el('h3', null, editing.__new ? 'Новая запись' : 'Редактирование'));
+    c.appendChild(el('h3', null, editing.__new ? tr('newRec') : tr('editRec')));
     var form = el('form');
     var g = el('div', 'grid2'); g.style.margin = '16px 0';
     SCH[col].forEach(function (f) {
@@ -316,8 +484,8 @@ function viewCol(col) {
     });
     form.appendChild(g);
     var bar = el('div', 'bar');
-    var save = el('button', 'btn', 'Сохранить'); save.type = 'submit';
-    var cancel = el('button', 'btn ghost', 'Отмена'); cancel.type = 'button';
+    var save = el('button', 'btn', tr('save')); save.type = 'submit';
+    var cancel = el('button', 'btn ghost', tr('cancel')); cancel.type = 'button';
     cancel.addEventListener('click', function () { editing = null; viewCol(col); });
     bar.appendChild(save); bar.appendChild(cancel);
     form.appendChild(bar);
@@ -326,7 +494,7 @@ function viewCol(col) {
       var obj = {};
       SCH[col].forEach(function (f) { obj[f[0]] = (form.elements[f[0]].value || '').trim(); });
       var first = SCH[col][0][0];
-      if (!obj[first]) { alert('Заполните поле «' + SCH[col][0][1] + '».'); return; }
+      if (!obj[first]) { alert(tr('fillFirst')); return; }
       put(col, editing.__new ? newId() : editing.id, obj);
       editing = null; viewCol(col);
     });
@@ -337,22 +505,22 @@ function viewCol(col) {
 
   var items = list(col);
   var c2 = el('div', 'card');
-  if (!items.length) { c2.appendChild(el('div', 'empty', 'Пока ничего нет. Нажмите «Добавить».')); }
+  if (!items.length) { c2.appendChild(el('div', 'empty', tr('nothing'))); }
   items.forEach(function (it) {
     var r = el('div', 'rec');
     var m = el('div', 'meta');
-    var b = el('b', null, it.title || it.name || '(без названия)');
-    if (it.sample) { var s = el('span', 'tagS', 'пример'); b.appendChild(s); }
+    var b = el('b', null, it.title || it.name || tr('noName'));
+    if (it.sample) { var s = el('span', 'tagS', tr('sample')); b.appendChild(s); }
     m.appendChild(b);
     var sub = [it.date || it.deadline, it.time, it.place, it.cat, it.field, it.type].filter(Boolean).join(' · ');
     if (sub) m.appendChild(el('span', null, sub));
     r.appendChild(m);
     var acts = el('div', 'acts');
-    var ed = el('button', 'btn ghost sm', 'Изменить'); ed.type = 'button';
+    var ed = el('button', 'btn ghost sm', tr('edit')); ed.type = 'button';
     ed.addEventListener('click', function () { editing = it; viewCol(col); });
-    var rm = el('button', 'btn danger sm', 'Удалить'); rm.type = 'button';
+    var rm = el('button', 'btn danger sm', tr('remove')); rm.type = 'button';
     rm.addEventListener('click', function () {
-      if (!confirm('Удалить «' + (it.title || it.name) + '»? Это нельзя отменить.')) return;
+      if (!confirm(tr('confirmDel'))) return;
       del(col, it.id); viewCol(col);
     });
     acts.appendChild(ed); acts.appendChild(rm);
@@ -368,11 +536,11 @@ function viewMembers() {
   view.appendChild(header('members'));
   var items = list('members').filter(function (m) { return m.registeredAt; });
   var c = el('div', 'card');
-  if (!items.length) c.appendChild(el('div', 'empty', 'В этом браузере ещё никто не зарегистрировался.'));
+  if (!items.length) c.appendChild(el('div', 'empty', tr('noMembers')));
   items.forEach(function (m) {
     var r = el('div', 'rec');
     var meta = el('div', 'meta');
-    meta.appendChild(el('b', null, [m.firstName, m.lastName].filter(Boolean).join(' ') || '(без имени)'));
+    meta.appendChild(el('b', null, [m.firstName, m.lastName].filter(Boolean).join(' ') || tr('noName')));
     var sub = [m.email, m.phone, m.telegram ? '@' + m.telegram : '', m.country].filter(Boolean).join(' · ');
     meta.appendChild(el('span', null, sub));
     r.appendChild(meta);
@@ -389,15 +557,15 @@ function viewPublish() {
 
   /* --- одна кнопка на живой сайт --- */
   var box = el('div', 'pub');
-  box.appendChild(el('h3', null, 'Опубликовать на сайт'));
-  box.appendChild(el('p', null, 'Отправляет тексты, фотографии и все записи в проект на GitHub. Через минуту их видят все посетители. Скачивать и переносить файл не нужно.'));
-  var goBtn = el('button', 'btn', 'Опубликовать сейчас'); goBtn.type = 'button';
+  box.appendChild(el('h3', null, tr('pubTitle')));
+  box.appendChild(el('p', null, tr('pubText')));
+  var goBtn = el('button', 'btn', tr('pubNow')); goBtn.type = 'button';
   var st = el('span', 'msg'); st.style.display = 'block'; st.style.marginTop = '12px';
   goBtn.addEventListener('click', function () { doPublish(st, goBtn); });
   box.appendChild(goBtn);
   box.appendChild(st);
   if (!P || !P.hasToken()) {
-    var warn = el('p', null, 'Сначала подключите GitHub в блоке ниже.');
+    var warn = el('p', null, tr('pubFirst'));
     warn.style.margin = '10px 0 0'; warn.style.color = '#E8D8C4'; warn.style.fontSize = '14px';
     box.appendChild(warn);
   }
@@ -406,8 +574,8 @@ function viewPublish() {
   /* --- автосохранение --- */
   if (P && P.hasToken()) {
     var ca = el('div', 'card');
-    ca.appendChild(el('h3', null, 'Публиковать автоматически'));
-    ca.appendChild(el('p', 'hint', 'После каждого изменения панель подождёт полминуты и сама отправит всё на сайт. Удобно, но публикуется и то, что вы ещё не доделали.'));
+    ca.appendChild(el('h3', null, tr('autoTitle')));
+    ca.appendChild(el('p', 'hint', tr('autoText')));
     var lab = el('label');
     lab.style.display = 'flex'; lab.style.gap = '10px'; lab.style.alignItems = 'center';
     lab.style.fontWeight = '700'; lab.style.cursor = 'pointer';
@@ -415,7 +583,7 @@ function viewPublish() {
     cb.style.width = '20px'; cb.style.height = '20px'; cb.style.minHeight = '0';
     cb.addEventListener('change', function () { P.setAuto(cb.checked); go('publish'); });
     lab.appendChild(cb);
-    lab.appendChild(el('span', null, 'Включить автопубликацию'));
+    lab.appendChild(el('span', null, tr('autoOnLbl')));
     ca.appendChild(lab);
     var autoSt = el('span', 'msg'); autoSt.id = 'autoStatus';
     ca.appendChild(autoSt);
@@ -424,28 +592,24 @@ function viewPublish() {
 
   /* --- подключение --- */
   var cg = el('div', 'card');
-  cg.appendChild(el('h3', null, 'Подключение к GitHub'));
+  cg.appendChild(el('h3', null, tr('ghTitle')));
   var has = P && P.hasToken();
   cg.appendChild(el('p', 'hint', has
     ? (P.remembered()
-        ? 'Подключено. Токен сохранён, вводить заново не нужно.'
-        : 'Подключено до закрытия браузера.')
-    : 'Нужен токен доступа, иначе кнопка выше работать не будет. Делается один раз.'));
+        ? tr('ghOkKept')
+        : tr('ghOkTemp'))
+    : tr('ghNeed')));
 
   if (!has) {
     var ol = el('ol');
     ol.style.color = 'var(--mute)'; ol.style.fontSize = '14px'; ol.style.lineHeight = '1.7';
-    ['На github.com откройте Settings → Developer settings → Personal access tokens → Fine-grained tokens.',
-     'Generate new token. В Repository access выберите Only select repositories и укажите YLA-PROJECT.',
-     'В Permissions → Repository permissions поставьте Contents: Read and write. Больше ничего не включайте.',
-     'Срок действия поставьте короткий, например 90 дней. Скопируйте токен и вставьте ниже.'
-    ].forEach(function (t) { ol.appendChild(el('li', null, t)); });
+    [tr('ghStep1'), tr('ghStep2'), tr('ghStep3'), tr('ghStep4')].forEach(function (t) { ol.appendChild(el('li', null, t)); });
     cg.appendChild(ol);
   }
 
   var labT = el('label', 'f');
   labT.style.maxWidth = '520px';
-  labT.appendChild(el('span', null, has ? 'Заменить токен' : 'Токен доступа'));
+  labT.appendChild(el('span', null, has ? tr('ghReplace') : tr('ghToken')));
   var ti = el('input'); ti.type = 'password'; ti.placeholder = 'github_pat_…';
   ti.autocomplete = 'off';
   labT.appendChild(ti);
@@ -457,22 +621,22 @@ function viewPublish() {
   var rem = el('input'); rem.type = 'checkbox'; rem.checked = true;
   rem.style.width = '19px'; rem.style.height = '19px'; rem.style.minHeight = '0';
   remLab.appendChild(rem);
-  remLab.appendChild(el('span', null, 'Запомнить на этом компьютере'));
+  remLab.appendChild(el('span', null, tr('ghRemember')));
   cg.appendChild(remLab);
 
   var bar2 = el('div', 'bar');
-  var saveT = el('button', 'btn sm', 'Подключить'); saveT.type = 'button';
+  var saveT = el('button', 'btn sm', tr('ghConnect')); saveT.type = 'button';
   var st2 = el('span', 'msg');
   saveT.addEventListener('click', function () {
     var v = ti.value.trim();
-    if (!v) { st2.style.color = 'var(--bad)'; st2.textContent = 'Вставьте токен.'; return; }
+    if (!v) { st2.style.color = 'var(--bad)'; st2.textContent = tr('ghPaste'); return; }
     P.setToken(v, rem.checked);
     ti.value = '';
-    st2.style.color = 'var(--mute)'; st2.textContent = 'Проверяю…';
+    st2.style.color = 'var(--mute)'; st2.textContent = tr('ghCheck');
     P.check().then(function (r) {
       if (r.ok) {
         st2.style.color = 'var(--ok)';
-        st2.textContent = 'Готово. Кнопка «Опубликовать сейчас» теперь работает.';
+        st2.textContent = tr('ghReady');
         setTimeout(function () { go('publish'); }, 1100);
       } else {
         P.clearToken();
@@ -483,9 +647,9 @@ function viewPublish() {
   });
   bar2.appendChild(saveT);
   if (has) {
-    var rmT = el('button', 'btn danger sm', 'Отключить'); rmT.type = 'button';
+    var rmT = el('button', 'btn danger sm', tr('ghDisc')); rmT.type = 'button';
     rmT.addEventListener('click', function () {
-      if (!confirm('Удалить токен из этого браузера?')) return;
+      if (!confirm(tr('ghConfirm'))) return;
       P.clearToken(); P.setAuto(false); go('publish');
     });
     bar2.appendChild(rmT);
@@ -496,11 +660,11 @@ function viewPublish() {
 
   /* --- вручную --- */
   var c = el('div', 'card');
-  c.appendChild(el('h3', null, 'Вручную, без GitHub'));
-  c.appendChild(el('p', 'hint', 'Скачайте файл, положите рядом с index.html и сделайте git push.'));
-  var dl = el('button', 'btn ghost sm', 'Скачать content.json'); dl.type = 'button';
+  c.appendChild(el('h3', null, tr('manTitle')));
+  c.appendChild(el('p', 'hint', tr('manText')));
+  var dl = el('button', 'btn ghost sm', tr('dlFile')); dl.type = 'button';
   dl.addEventListener('click', function () {
-    snapshotNow('перед выгрузкой');
+    snapshotNow(tr('bkBefore'));
     var a2 = el('a');
     a2.href = URL.createObjectURL(new Blob([JSON.stringify(exportObj(), null, 1)], {type: 'application/json'}));
     a2.download = 'content.json';
@@ -508,7 +672,7 @@ function viewPublish() {
     setTimeout(function () { URL.revokeObjectURL(a2.href); }, 4000);
   });
   c.appendChild(dl);
-  var imp = el('label', 'btn ghost sm', 'Загрузить content.json');
+  var imp = el('label', 'btn ghost sm', tr('upFile'));
   imp.style.marginLeft = '10px';
   var fi = el('input'); fi.type = 'file'; fi.accept = 'application/json'; fi.hidden = true;
   fi.addEventListener('change', function (e) {
@@ -516,11 +680,11 @@ function viewPublish() {
     var fr = new FileReader();
     fr.onload = function () {
       try {
-        snapshotNow('перед загрузкой файла');
+        snapshotNow(tr('bkBeforeR'));
         restoreSnap(JSON.parse(fr.result));
-        alert('Файл загружен.');
+        alert(tr('loaded'));
         go('publish');
-      } catch (err) { alert('Это не похоже на content.json'); }
+      } catch (err) { alert(tr('notJson')); }
     };
     fr.readAsText(f);
   });
@@ -533,18 +697,18 @@ function viewPublish() {
 function doPublish(statusEl, btn) {
   var P = window.YLA_PUBLISH;
   if (!P) return;
-  snapshotNow('перед публикацией');
+  snapshotNow(tr('bkBefore'));
   if (btn) btn.disabled = true;
-  if (statusEl) { statusEl.style.color = 'var(--mute)'; statusEl.textContent = 'Публикую…'; }
+  if (statusEl) { statusEl.style.color = 'var(--mute)'; statusEl.textContent = tr('pubGoing'); }
   return P.send(exportObj()).then(function (r) {
     if (btn) btn.disabled = false;
     if (!statusEl) return r;
     if (r.ok) {
       statusEl.style.color = 'var(--ok)';
-      statusEl.textContent = 'Опубликовано (' + bytes(r.size) + '). Сайт обновится у всех примерно через минуту.';
+      statusEl.textContent = tr('pubDone') + ' (' + bytes(r.size) + ')';
     } else {
       statusEl.style.color = 'var(--bad)';
-      statusEl.textContent = 'Не удалось: ' + r.why;
+      statusEl.textContent = tr('pubFail') + r.why;
     }
     return r;
   });
@@ -617,11 +781,11 @@ function viewBackups() {
   view.appendChild(header('backups'));
 
   var bar = el('div', 'card');
-  bar.appendChild(el('h3', null, 'Сделать копию сейчас'));
-  bar.appendChild(el('p', 'hint', 'Копии создаются сами при каждом изменении и перед публикацией. Хранятся последние ' + BMAX + ' в этом браузере.'));
-  var b1 = el('button', 'btn sm', 'Сохранить копию'); b1.type = 'button';
-  b1.addEventListener('click', function () { snapshotNow('вручную'); viewBackups(); });
-  var b2 = el('button', 'btn ghost sm', 'Скачать копию файлом'); b2.type = 'button';
+  bar.appendChild(el('h3', null, tr('bkNowT')));
+  bar.appendChild(el('p', 'hint', tr('bkNote')));
+  var b1 = el('button', 'btn sm', tr('bkNow')); b1.type = 'button';
+  b1.addEventListener('click', function () { snapshotNow(tr('bkManual')); viewBackups(); });
+  var b2 = el('button', 'btn ghost sm', tr('bkDl')); b2.type = 'button';
   b2.style.marginLeft = '10px';
   b2.addEventListener('click', function () {
     var body = JSON.stringify(exportObj(), null, 1);
@@ -636,7 +800,7 @@ function viewBackups() {
 
   var all = backups();
   var c = el('div', 'card');
-  if (!all.length) c.appendChild(el('div', 'empty', 'Копий пока нет.'));
+  if (!all.length) c.appendChild(el('div', 'empty', tr('bkNone')));
   all.forEach(function (s, n) {
     var r = el('div', 'rec');
     var m = el('div', 'meta');
@@ -646,15 +810,15 @@ function viewBackups() {
     m.appendChild(el('span', null, bytes(size) + (counts ? ' · ' + counts : '')));
     r.appendChild(m);
     var acts = el('div', 'acts');
-    var rb = el('button', 'btn ghost sm', 'Восстановить'); rb.type = 'button';
+    var rb = el('button', 'btn ghost sm', tr('bkRestore')); rb.type = 'button';
     rb.addEventListener('click', function () {
-      if (!confirm('Вернуть состояние на ' + whenStr(s.at) + '? Текущие правки будут заменены.')) return;
-      snapshotNow('перед восстановлением');
+      if (!confirm(tr('bkConfirm'))) return;
+      snapshotNow(tr('bkBeforeR'));
       restoreSnap(s.body);
-      alert('Восстановлено.');
+      alert(tr('bkDone'));
       go('site');
     });
-    var db2 = el('button', 'btn ghost sm', 'Скачать'); db2.type = 'button';
+    var db2 = el('button', 'btn ghost sm', tr('bkDown')); db2.type = 'button';
     db2.addEventListener('click', function () {
       var a = el('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(s.body, null, 1)], {type:'application/json'}));
@@ -698,6 +862,8 @@ function go(v) {
 document.querySelectorAll('aside button.nav').forEach(function (b) {
   b.addEventListener('click', function () { go(b.dataset.v); });
 });
+
+paintStatic();
 
 window.__snapReady = false;
 setTimeout(function () { window.__snapReady = true; }, 1500);
