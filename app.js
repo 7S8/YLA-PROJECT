@@ -141,7 +141,7 @@ function landing() {
  ].map((st, i) => `<div class="step"><span class="sn">0${i+1}</span><h3>${esc(st.t[LI])}</h3><p>${esc(st.p[LI])}</p></div>`).join('')}</div>
 </div></section>
 <section class="sec toolsSec" style="padding-top:0"><div class="in">
- <div class="split2"><div><p class="kick" data-c="tools.kick">${esc(['TOOLS','ИНСТРУМЕНТЫ','VOSITALAR'][LI])}</p><h2 data-c="tools.title">${esc(['Free tools, no account needed','Бесплатные инструменты без регистрации','Ro‘yxatdan o‘tmasdan bepul vositalar'][LI])}</h2></div><p class="mute">${esc(['Work out your GPA, convert grades between systems, plan an IELTS target band, and find AI assistants you can use at no cost.','Посчитайте GPA, переведите оценки между системами, спланируйте балл IELTS и найдите ИИ-помощников, которыми можно пользоваться бесплатно.','GPA hisoblang, baholarni tizimlar orasida o‘tkazing, IELTS ballini rejalashtiring va bepul ishlatish mumkin bo‘lgan sun’iy intellekt yordamchilarini toping.'][LI])}</p></div>
+ <div class="split2"><div><p class="kick" data-c="tools.kick">${esc(['TOOLS','ИНСТРУМЕНТЫ','VOSITALAR'][LI])}</p><h2 data-c="tools.title">${esc(['Tools for members','Инструменты для участников','Ishtirokchilar uchun vositalar'][LI])}</h2></div><p class="mute">${esc(['Join YLA and the calculators, the AI assistant and the model list open up. Registration takes under a minute.','Вступите в YLA — откроются калькуляторы, ИИ-помощник и подборка моделей. Регистрация займёт меньше минуты.','YLA ga qo‘shiling — kalkulyatorlar, sun’iy intellekt yordamchisi va modellar ro‘yxati ochiladi. Ro‘yxatdan o‘tish bir daqiqadan kam vaqt oladi.'][LI])}</p></div>
  <div class="tools2">
   <a class="gl tool2" href="#calc"><p class="kick">${esc(t('calc'))}</p>
    <h3>${esc(['Know your numbers','Знайте свои цифры','Raqamlaringizni biling'][LI])}</h3>
@@ -611,6 +611,14 @@ function animateIn(root, again) {
  const m = $('main'); if (m) { m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter'); }
 }
 
+
+/* ---------- доступ только после регистрации ----------
+   Эти разделы — инструменты для участников. Пока человек не зарегистрировался,
+   он видит заголовок раздела и приглашение вступить. Мероприятия и новости
+   остаются открытыми: они и так показаны на главной. */
+const GATED = ['calc','aitools','assistant','mentors','opportunities','volunteering','community'];
+const gate = (route, title, sub) => head(title, sub) + joinBox();
+
 /* ---------- render ---------- */
 let pending = false;
 const route = () => { const r = location.hash.slice(1); return ROUTES.includes(r) ? r : 'home'; };
@@ -618,7 +626,8 @@ function render(keepScroll) {
  const r = route();
  document.documentElement.lang = LANGS[LI];
  if (r === 'home') { $('landing').innerHTML = landing(); startDemoTimer(); $('landing').hidden = false; $('cabinet').hidden = true; $('cabinet').innerHTML = ''; }
- else { $('cabinet').innerHTML = shell(r, (V[r] || V.dashboard)()); $('cabinet').hidden = false; $('landing').hidden = true; $('landing').innerHTML = ''; const lg = $('log'); if (lg) lg.scrollTop = lg.scrollHeight; }
+ else { const vv = (GATED.includes(r) && !reg()) ? gate(r, t(r), '') : (V[r] || V.dashboard)();
+  $('cabinet').innerHTML = shell(r, vv); $('cabinet').hidden = false; $('landing').hidden = true; $('landing').innerHTML = ''; const lg = $('log'); if (lg) lg.scrollTop = lg.scrollHeight; }
  if (!keepScroll) window.scrollTo(0, 0);
  animateIn(r === 'home' ? $('landing') : $('cabinet'), keepScroll);
 }

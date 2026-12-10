@@ -360,9 +360,9 @@ input[type=text],input[type=email],input[type=number],input[type=date],input[typ
  .shell.open .dock{z-index:10}
 }
 </style>
-<script src="standalone.js?v=9"></script>
-<script src="i18n.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="standalone.js?v=11"></script>
+<script src="i18n.js?v=11"></script>
+<script src="app.js?v=11"></script>
 <!-- ============ YLA THEME (dark + light, applied site-wide) ============ -->
 <style>
 /* ---------- tokens: dark ---------- */
@@ -575,6 +575,47 @@ textarea{min-height:124px!important}
 .top .in{max-width:none!important;padding-inline:22px 10px!important}
 
 
+
+
+
+/* stat card labels were too dark to read on the dark panels */
+.card .small.mute,.card.hi .small.mute,.card.sand .small.mute{
+  color:var(--mute)!important;opacity:1!important;font-weight:700}
+.card.hi .small.mute{color:rgba(246,238,228,.8)!important}
+.card.sand{background:var(--panel)!important;border:1px solid var(--line)!important}
+.card.sand .small.mute{color:var(--mute)!important}
+.card .stat{color:var(--rose)!important}
+.card.hi .stat{color:#F6EEE4!important}
+
+/* header must stay on one line: it was wrapping once the theme button was added */
+.top .in{flex-wrap:nowrap!important;gap:14px!important;padding-inline:20px 8px!important}
+.top nav{gap:clamp(12px,1.3vw,20px)!important;flex-wrap:nowrap!important}
+.top nav a{font-size:15px!important;white-space:nowrap}
+.top .brand{margin-inline-end:auto}
+.top nav{margin-inline-start:18px}
+.top .brand b{font-size:18px!important;white-space:nowrap}
+.top .lang{flex:none;margin-inline-end:4px}
+.top .btn{flex:none!important;white-space:nowrap}
+.top .dj{flex:none;display:flex}
+.top .burger{flex:none}
+.top .lang button{padding:5px 10px!important;font-size:12.5px!important;min-height:34px!important}
+/* the theme toggle keeps only its icon on wide screens */
+.top .thBtn span{display:none}
+.top .thBtn{padding:0!important;width:40px;min-width:40px}
+@media(max-width:1340px){.top nav a{font-size:14px!important}}
+/* below this the full nav cannot fit, so the burger takes over */
+@media(max-width:1320px){
+  .top nav:not(.open){display:none}
+  .top .burger{display:grid}
+  .top .dj{display:none}
+  .top nav.menu{display:none;order:5;width:100%;flex-direction:column;gap:0;padding:4px 0 12px}
+  .top.open nav.menu{display:flex!important}
+  .top nav.menu a{padding:13px 4px;border-bottom:1px solid var(--line);font-size:17px}
+  .top nav.menu .mjoin{display:inline-flex!important;margin-top:14px;border:0}
+  .top .in{flex-wrap:wrap!important}
+  .top .thBtn span{display:inline}
+  .top .thBtn{width:auto;min-width:0;padding:0 14px!important}
+}
 
 /* ---------- admin sign-in screen ---------- */
 #adminGate{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;
