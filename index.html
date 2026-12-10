@@ -360,9 +360,9 @@ input[type=text],input[type=email],input[type=number],input[type=date],input[typ
  .shell.open .dock{z-index:10}
 }
 </style>
-<script src="standalone.js?v=7"></script>
-<script src="i18n.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="standalone.js?v=8"></script>
+<script src="i18n.js?v=8"></script>
+<script src="app.js?v=8"></script>
 <!-- ============ YLA THEME (dark + light, applied site-wide) ============ -->
 <style>
 /* ---------- tokens: dark ---------- */
@@ -1043,7 +1043,92 @@ window.YLA_TELEGRAM_BOT     = '';
     ph.appendChild(b);
   }
 
-  function wire(){ reveal(); sso(); toggles(); authLayout(); contactTabs(); gallery(); adminOut(); }
+
+  /* ---------- hero artwork, wave dividers, journey card, admin link ---------- */
+  var ART_EXT = ['jpg', 'jpeg', 'png', 'webp'];
+  function heroArt() {
+    var art = document.querySelector('.heroArt');
+    if (!art || art.dataset.tried) return;
+    art.dataset.tried = '1';
+    var i = 0;
+    var probe = new Image();
+    probe.onload = function () {
+      art.style.backgroundImage = 'url("' + probe.src + '")';
+      art.classList.add('on');
+      var hero = document.querySelector('.hero.gh');
+      if (hero) hero.classList.add('hasArt');
+    };
+    probe.onerror = function () {
+      i++;
+      if (i < ART_EXT.length) probe.src = 'img/hero.' + ART_EXT[i];
+    };
+    probe.src = 'img/hero.' + ART_EXT[0];
+  }
+
+  var WAVE = '<svg viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">' +
+    '<path d="M0,54 C240,10 420,86 720,54 C1020,22 1200,86 1440,38 L1440,90 L0,90 Z"/></svg>';
+  function waves() {
+    var landing = document.getElementById('landing');
+    if (!landing || landing.hidden) return;
+    var after = ['.stepsSec', '.toolsSec'];
+    after.forEach(function (sel) {
+      var sec = landing.querySelector(sel);
+      if (!sec || (sec.previousElementSibling && sec.previousElementSibling.classList.contains('wave'))) return;
+      var w = document.createElement('div');
+      w.className = 'wave';
+      w.innerHTML = WAVE;
+      sec.parentNode.insertBefore(w, sec);
+    });
+  }
+
+  var JRN = {
+    en: {t:'Start your journey', p:'Explore opportunities, find resources and connect with us.',
+         c:['Learn','Grow','Connect','Achieve'], how:'See how it works'},
+    ru: {t:'Начните свой путь', p:'Изучайте возможности, находите ресурсы и оставайтесь на связи.',
+         c:['Учиться','Расти','Общаться','Достигать'], how:'Посмотрите, как это работает'},
+    uz: {t:'Yo‘lingizni boshlang', p:'Imkoniyatlarni o‘rganing, resurs toping va biz bilan bog‘laning.',
+         c:['O‘rganish','O‘sish','Bog‘lanish','Yutuq'], how:'Bu qanday ishlaydi'}
+  };
+  function journey() {
+    var tools = document.querySelector('.toolsSec .in');
+    if (!tools || tools.querySelector('.journeyCard')) return;
+    var w = JRN[L()] || JRN.en;
+    var card = document.createElement('a');
+    card.className = 'journeyCard';
+    card.href = '#register';
+    card.innerHTML = '<span class="journeyGo">→</span><h3></h3><p></p><div class="journeyChips"></div>';
+    card.querySelector('h3').textContent = w.t;
+    card.querySelector('p').textContent = w.p;
+    var chips = card.querySelector('.journeyChips');
+    w.c.forEach(function (c) { var s = document.createElement('span'); s.textContent = c; chips.appendChild(s); });
+    var grid = tools.querySelector('.tools2');
+    if (grid) grid.appendChild(card);
+  }
+
+  function seeHow() {
+    var demo = document.getElementById('demo');
+    if (!demo || (demo.previousElementSibling && demo.previousElementSibling.classList.contains('seeHow'))) return;
+    var w = JRN[L()] || JRN.en;
+    var box = document.createElement('div');
+    box.className = 'seeHow';
+    box.innerHTML = '<b></b><a class="arrow" href="#demo">↓</a>';
+    box.querySelector('b').textContent = w.how;
+    demo.parentNode.insertBefore(box, demo);
+  }
+
+  function adminLink() {
+    if (!/[?&]admin\b/.test(location.search)) return;
+    var host = document.querySelector('.top .in');
+    if (!host || host.querySelector('.adminLink')) return;
+    var a = document.createElement('a');
+    a.className = 'adminLink';
+    a.href = '#admin';
+    a.textContent = ({en:'Admin', ru:'Админ', uz:'Admin'})[L()] || 'Admin';
+    var lang = host.querySelector('.lang');
+    if (lang) host.insertBefore(a, lang); else host.appendChild(a);
+  }
+
+  function wire(){ reveal(); sso(); toggles(); authLayout(); contactTabs(); gallery(); adminOut(); heroArt(); waves(); journey(); adminLink(); }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
@@ -1212,6 +1297,82 @@ html[lang=ru] .authBody .ph h1{font-size:clamp(24px,2.3vw,34px)!important}
 .authBody .ssoBtn{width:54px;height:54px;min-height:54px;padding:0;border-radius:50%;justify-content:center}
 .authBody .ssoBtn span{display:none}
 .authBody .ssoBtn svg{width:22px;height:22px}
+</style>
+
+
+<!-- ============ MOCKUP PASS: cards, hero art, wave dividers ============ -->
+<style>
+/* ---------- programme cards in the reference style ---------- */
+.dirs{gap:16px!important}
+.dir.gl{position:relative;padding:24px 24px 60px!important;border-radius:20px!important;min-height:168px}
+.dir.gl .ic{width:44px!important;height:44px!important;border-radius:13px!important;
+  background:transparent!important;color:var(--rose)!important;display:grid;place-items:center;margin-bottom:6px}
+.dir.gl .ic svg{width:26px;height:26px}
+.dir.gl h3{font-size:19.5px!important;margin:0 0 4px!important;letter-spacing:-.02em}
+.dir.gl .dtag{font-size:15px!important;color:var(--mute)!important;margin:0!important}
+.dir.gl::before{content:none!important}
+.dgo{position:absolute;right:20px;bottom:20px;width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--line);display:grid;place-items:center;font-size:16px;color:var(--rose);
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),background .3s ease}
+.dir.gl:hover .dgo{transform:translateX(4px);background:var(--panelHi)}
+/* first card carries the deep wine fill, as in the reference */
+.dir.gl:nth-child(1){background:var(--deep)!important;border-color:transparent!important}
+.dir.gl:nth-child(6){background:var(--panel)!important}
+.dir.gl:nth-child(1) h3,.dir.gl:nth-child(1) .ic{color:#F6EEE4!important}
+.dir.gl:nth-child(1) .dtag{color:rgba(246,238,228,.78)!important}
+.dir.gl:nth-child(1) .dgo{border-color:rgba(246,238,228,.4);color:#F6EEE4}
+.dir.gl:nth-child(6) h3{color:var(--ink)!important}
+.dir.gl:nth-child(6) .dtag{color:var(--mute)!important}
+.dir.gl:nth-child(6) .ic{color:var(--rose)!important}
+
+/* ---------- hero artwork ----------
+   Only shows once img/hero.jpg (or .png / .webp) exists. Until then the
+   hero keeps the shortcut panels and nothing looks broken. */
+.heroArt{display:none}
+.heroArt.on{display:block;border-radius:clamp(20px,2.4vw,34px);overflow:hidden;
+  min-height:clamp(280px,34vw,520px);background-size:cover;background-position:center;
+  position:relative;border:1px solid var(--line)}
+.heroArt.on::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,var(--bg) 0%,transparent 42%)}
+.hasArt .hfl{display:none!important}
+.hasArt .hin{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;align-items:center!important}
+
+/* ---------- wave dividers between sections ---------- */
+.wave{display:block;width:100%;height:clamp(40px,5vw,90px);margin:0;color:var(--panelHi)}
+.wave svg{display:block;width:100%;height:100%}
+.wave path{fill:currentColor}
+
+/* ---------- start your journey ---------- */
+.journey{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(20px,3vw,46px);align-items:center}
+@media(max-width:900px){.journey{grid-template-columns:1fr}}
+.journeyCard{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);
+  background:var(--deep);color:#F6EEE4!important;padding:clamp(24px,3vw,40px);min-height:240px;
+  display:flex;flex-direction:column;gap:12px;justify-content:center;
+  grid-column:1/-1;text-decoration:none!important}
+.journeyCard *{text-decoration:none!important}
+.journeyCard:hover{filter:brightness(1.08)}
+.journeyCard h3{font-size:clamp(23px,2.4vw,34px)!important;color:#F6EEE4!important;margin:0!important}
+.journeyCard p{margin:0;color:rgba(246,238,228,.8);max-width:36ch}
+.journeyChips{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px}
+.journeyChips span{border:1px solid rgba(246,238,228,.3);border-radius:999px;padding:9px 18px;
+  font:800 14px Manrope;color:#F6EEE4}
+.journeyGo{position:absolute;right:22px;top:22px;width:44px;height:44px;border-radius:50%;
+  border:1px solid rgba(246,238,228,.4);display:grid;place-items:center;color:#F6EEE4;font-size:18px}
+
+/* ---------- see how it works ---------- */
+.seeHow{display:flex;flex-direction:column;align-items:center;gap:16px;
+  padding-block:clamp(26px,3.4vw,54px)}
+.seeHow b{font-family:Montserrat,Manrope,sans-serif;font-weight:800;letter-spacing:-.03em;
+  font-size:clamp(22px,2.4vw,32px)}
+.seeHow .arrow{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--rose);font-size:20px;text-decoration:none}
+.seeHow .arrow:hover{background:var(--panelHi)}
+
+/* ---------- admin entry point ---------- */
+.adminLink{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 16px;
+  border-radius:999px;background:var(--deep);color:#F6EEE4;font:800 13.5px Manrope;
+  text-decoration:none;flex:none}
+.adminLink:hover{filter:brightness(1.12)}
 </style>
 
 </body>

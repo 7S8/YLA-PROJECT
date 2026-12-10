@@ -32,14 +32,14 @@ const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 
 /* ---------- directions ---------- */
 const D = [
- {id:'mentor',n:'Mentorship Network',d:['Mentoring, career consultations and support from professionals.','Менторство, карьерные консультации и поддержка от профессионалов.','Mentorlik, karyera bo‘yicha maslahatlar va mutaxassislardan yordam.']},
- {id:'lead',n:'Leadership Development',d:['Leadership skills, public speaking, debate and teamwork.','Развитие лидерских качеств, public speaking, debate и teamwork.','Yetakchilik fazilatlari, public speaking, munozara va jamoaviy ish.']},
- {id:'start',n:'Startup & Innovation',d:['Building startups, developing ideas, incubator and pitch competitions.','Создание стартапов, развитие идей, инкубатор и pitch competitions.','Startaplar yaratish, g‘oyalarni rivojlantirish, inkubator va pitch tanlovlari.']},
- {id:'intl',n:'International Opportunities',d:['International conferences, forums, competitions and exchange programmes.','Международные конференции, форумы, конкурсы и программы обмена.','Xalqaro konferensiyalar, forumlar, tanlovlar va almashinuv dasturlari.']},
- {id:'edu',n:'Education & Career Development',d:['University preparation, scholarships, IELTS, SAT and career growth.','Подготовка к университетам, стипендии, IELTS, SAT и карьерное развитие.','Universitetga tayyorgarlik, stipendiyalar, IELTS, SAT va karyera rivoji.']},
- {id:'net',n:'Youth Networking & Community',d:['Youth community, debates, speaking clubs and collaboration.','Молодёжное сообщество, дебаты, speaking clubs и сотрудничество.','Yoshlar hamjamiyati, munozaralar, speaking clublar va hamkorlik.']},
- {id:'res',n:'Research & Academic Development',d:['Scientific research, analytics and academic projects.','Научные исследования, аналитика и академические проекты.','Ilmiy tadqiqotlar, tahlil va akademik loyihalar.']},
- {id:'emp',n:'Youth Empowerment',d:['Unlocking potential, building independence and creating new opportunities.','Раскрытие потенциала молодёжи, развитие самостоятельности и новые возможности.','Yoshlar salohiyatini ochish, mustaqillikni rivojlantirish va yangi imkoniyatlar.']}];
+ {id:'mentor',g:['Learn from those ahead.','Учитесь у тех, кто впереди.','Oldinda borganlardan o‘rganing.'],n:'Mentorship Network',d:['Mentoring, career consultations and support from professionals.','Менторство, карьерные консультации и поддержка от профессионалов.','Mentorlik, karyera bo‘yicha maslahatlar va mutaxassislardan yordam.']},
+ {id:'lead',g:['Speak. Lead. Persuade.','Говорите. Ведите. Убеждайте.','Gapiring. Yetaklang. Ishontiring.'],n:'Leadership Development',d:['Leadership skills, public speaking, debate and teamwork.','Развитие лидерских качеств, public speaking, debate и teamwork.','Yetakchilik fazilatlari, public speaking, munozara va jamoaviy ish.']},
+ {id:'start',g:['Build. Pitch. Launch.','Создавайте. Питчите. Запускайте.','Yarating. Taqdim eting. Ishga tushiring.'],n:'Startup & Innovation',d:['Building startups, developing ideas, incubator and pitch competitions.','Создание стартапов, развитие идей, инкубатор и pitch competitions.','Startaplar yaratish, g‘oyalarni rivojlantirish, inkubator va pitch tanlovlari.']},
+ {id:'intl',g:['Go further than here.','Идите дальше, за границу.','Chegaradan narida ham harakat qiling.'],n:'International Opportunities',d:['International conferences, forums, competitions and exchange programmes.','Международные конференции, форумы, конкурсы и программы обмена.','Xalqaro konferensiyalar, forumlar, tanlovlar va almashinuv dasturlari.']},
+ {id:'edu',g:['Prepare. Apply. Get in.','Готовьтесь. Подавайте. Поступайте.','Tayyorlaning. Hujjat topshiring. Kiring.'],n:'Education & Career Development',d:['University preparation, scholarships, IELTS, SAT and career growth.','Подготовка к университетам, стипендии, IELTS, SAT и карьерное развитие.','Universitetga tayyorgarlik, stipendiyalar, IELTS, SAT va karyera rivoji.']},
+ {id:'net',g:['Find your people.','Найдите своих.','O‘zingiznikilarni toping.'],n:'Youth Networking & Community',d:['Youth community, debates, speaking clubs and collaboration.','Молодёжное сообщество, дебаты, speaking clubs и сотрудничество.','Yoshlar hamjamiyati, munozaralar, speaking clublar va hamkorlik.']},
+ {id:'res',g:['Ask. Investigate. Publish.','Спрашивайте. Исследуйте. Публикуйте.','So‘rang. Tadqiq qiling. Chop eting.'],n:'Research & Academic Development',d:['Scientific research, analytics and academic projects.','Научные исследования, аналитика и академические проекты.','Ilmiy tadqiqotlar, tahlil va akademik loyihalar.']},
+ {id:'emp',g:['Stand on your own.','Стойте на своих ногах.','O‘z oyog‘ingizda turing.'],n:'Youth Empowerment',d:['Unlocking potential, building independence and creating new opportunities.','Раскрытие потенциала молодёжи, развитие самостоятельности и новые возможности.','Yoshlar salohiyatini ochish, mustaqillikni rivojlantirish va yangi imkoniyatlar.']}];
 const dirName = id => D.find(d => d.id === id)?.n || '';
 const dirChip = id => id && dirName(id) ? `<span class="chip">${esc(dirName(id))}</span>` : '';
 
@@ -117,6 +117,7 @@ function landing() {
   <h1>${esc(t('heroA'))} <span class="grad">${esc(t('heroB'))}</span></h1>
   <p class="lede">${esc(t('heroP'))}</p>
   <div class="ctas">${reg() ? `<a class="btn" href="#dashboard">${esc(t('myCabinet'))}</a>` : `<a class="btn" href="#register">${esc(t('ctaJoin'))}</a>`}<a class="btn ghost" href="#assistant">${esc(t('ctaAI'))}</a></div></div>
+ <div class="heroArt" aria-hidden="true"></div>
  <div class="hfl" aria-hidden="true">
   <div class="gl chipF c1"><span class="crest" style="width:42px;height:42px"></span><span><small>${esc(t('fLang'))}</small>English · Русский · O‘zbekcha</span></div>
   <a class="gl chipF c2" href="#calc">${svg('calc')}<span><small>${esc(t('calc'))}</small><b>GPA 3.67</b></span></a>
@@ -126,7 +127,7 @@ function landing() {
 </div></section>
 <section class="sec"><div class="in">
  <div class="split2"><div><p class="kick">${esc(t('ourPrograms')).toUpperCase()}</p><h2>${esc(t('dirsT'))}</h2></div><p class="mute">${esc(t('missionP'))}</p></div>
- <div class="dirs">${D.map(d => `<a class="dir gl" href="#programs"><span class="ic">${svg(d.id)}</span><h3>${esc(d.n)}</h3><p>${esc(d.d[LI])}</p></a>`).join('')}</div>
+ <div class="dirs">${D.map(d => `<a class="dir gl" href="#programs"><span class="ic">${svg(d.id)}</span><h3>${esc(d.n)}</h3><p class="dtag">${esc(d.g[LI])}</p><span class="dgo" aria-hidden="true">→</span></a>`).join('')}</div>
 </div></section>
 <section class="sec stepsSec"><div class="in">
  <div class="split2"><div><p class="kick">${esc(['HOW IT WORKS','КАК ЭТО РАБОТАЕТ','QANDAY ISHLAYDI'][LI])}</p><h2>${esc(t('howT'))}</h2></div><p class="mute">${esc(['Joining is short on purpose. You tell us your name, we take it from there.','Регистрация намеренно короткая. Вы оставляете имя — дальше наша работа.','Ro‘yxatdan o‘tish ataylab qisqa. Siz ismingizni qoldirasiz, qolgani bizdan.'][LI])}</p></div>
