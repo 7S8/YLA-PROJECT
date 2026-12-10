@@ -360,9 +360,9 @@ input[type=text],input[type=email],input[type=number],input[type=date],input[typ
  .shell.open .dock{z-index:10}
 }
 </style>
-<script src="standalone.js?v=5"></script>
-<script src="i18n.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="standalone.js?v=6"></script>
+<script src="i18n.js?v=6"></script>
+<script src="app.js?v=6"></script>
 <!-- ============ YLA THEME (dark + light, applied site-wide) ============ -->
 <style>
 /* ---------- tokens: dark ---------- */
@@ -573,6 +573,25 @@ textarea{min-height:124px!important}
 .top{max-width:1340px!important;margin-left:auto!important;margin-right:auto!important;
   width:calc(100% - clamp(20px,4.8vw,60px))!important}
 .top .in{max-width:none!important;padding-inline:22px 10px!important}
+
+
+/* ---------- three steps: no box, big gradient numerals, divided columns ---------- */
+.stepsSec .steps{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:0!important;margin-top:clamp(26px,3vw,46px)!important;counter-reset:none!important}
+@media(max-width:860px){.stepsSec .steps{grid-template-columns:1fr!important}}
+.stepsSec .step{padding:0 clamp(20px,2.6vw,44px)!important;border:0!important;background:transparent!important;
+  border-left:1px solid var(--line)!important;border-radius:0!important}
+.stepsSec .step:first-child{border-left:0!important;padding-left:0!important}
+@media(max-width:860px){
+  .stepsSec .step{border-left:0!important;padding:0 0 26px!important;border-top:1px solid var(--line)!important;padding-top:24px!important}
+  .stepsSec .step:first-child{border-top:0!important;padding-top:0!important}
+}
+.stepsSec .step::before{content:none!important;display:none!important}
+.stepsSec .sn{display:block;font-family:Manrope,system-ui,sans-serif;font-weight:800;
+  font-size:clamp(46px,5.2vw,82px);line-height:1;letter-spacing:-.06em;margin-bottom:clamp(14px,1.6vw,22px);
+  background:var(--gradText);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stepsSec .step h3{font-size:clamp(20px,2vw,27px)!important;margin:0 0 10px!important}
+.stepsSec .step p{font-size:16.5px!important;color:var(--mute)!important;margin:0!important;max-width:34ch}
 
 /* ---------- events and news as cards, not two grey boxes ---------- */
 .two{grid-template-columns:1fr!important;gap:clamp(32px,4vw,60px)!important}

@@ -128,9 +128,16 @@ function landing() {
  <div class="split2"><div><p class="kick">${esc(t('ourPrograms')).toUpperCase()}</p><h2>${esc(t('dirsT'))}</h2></div><p class="mute">${esc(t('missionP'))}</p></div>
  <div class="dirs">${D.map(d => `<a class="dir gl" href="#programs"><span class="ic">${svg(d.id)}</span><h3>${esc(d.n)}</h3><p>${esc(d.d[LI])}</p></a>`).join('')}</div>
 </div></section>
-<section class="sec"><div class="in gl panel">
- <div class="center"><p class="kick">${esc(t('howT')).toUpperCase()}</p></div>
- <div class="steps">${[1,2,3].map(i => `<div class="step"><h3>${esc(t('s'+i+'T'))}</h3><p>${esc(t('s'+i+'P'))}</p></div>`).join('')}</div>
+<section class="sec stepsSec"><div class="in">
+ <div class="split2"><div><p class="kick">${esc(['HOW IT WORKS','КАК ЭТО РАБОТАЕТ','QANDAY ISHLAYDI'][LI])}</p><h2>${esc(t('howT'))}</h2></div><p class="mute">${esc(['Joining is short on purpose. You tell us your name, we take it from there.','Регистрация намеренно короткая. Вы оставляете имя — дальше наша работа.','Ro‘yxatdan o‘tish ataylab qisqa. Siz ismingizni qoldirasiz, qolgani bizdan.'][LI])}</p></div>
+ <div class="steps">${[
+  {t:['Create your account','Создайте аккаунт','Hisob yarating'],
+   p:['Your name and one way to reach you. It takes under a minute.','Имя и один способ связи. Меньше минуты.','Ismingiz va bitta bog‘lanish usuli. Bir daqiqadan kam.']},
+  {t:['Choose your directions','Выберите направления','Yo‘nalishlarni tanlang'],
+   p:['Pick what you want to grow in and describe your goal.','Отметьте, в чём хотите расти, и опишите цель.','Nimada o‘smoqchi ekaningizni belgilang va maqsadingizni yozing.']},
+  {t:['Get support','Получите поддержку','Qo‘llab-quvvatlash oling'],
+   p:['Mentors, events and opportunities come to you.','Менторы, мероприятия и возможности — для вас.','Mentorlar, tadbirlar va imkoniyatlar o‘zi keladi.']}
+ ].map((st, i) => `<div class="step"><span class="sn">0${i+1}</span><h3>${esc(st.t[LI])}</h3><p>${esc(st.p[LI])}</p></div>`).join('')}</div>
 </div></section>
 <section class="sec toolsSec" style="padding-top:0"><div class="in">
  <div class="split2"><div><p class="kick">${esc(['TOOLS','ИНСТРУМЕНТЫ','VOSITALAR'][LI])}</p><h2>${esc(['Free tools, no account needed','Бесплатные инструменты без регистрации','Ro‘yxatdan o‘tmasdan bepul vositalar'][LI])}</h2></div><p class="mute">${esc(['Work out your GPA, convert grades between systems, plan an IELTS target band, and find AI assistants you can use at no cost.','Посчитайте GPA, переведите оценки между системами, спланируйте балл IELTS и найдите ИИ-помощников, которыми можно пользоваться бесплатно.','GPA hisoblang, baholarni tizimlar orasida o‘tkazing, IELTS ballini rejalashtiring va bepul ishlatish mumkin bo‘lgan sun’iy intellekt yordamchilarini toping.'][LI])}</p></div>
