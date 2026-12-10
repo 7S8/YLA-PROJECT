@@ -202,11 +202,30 @@ function profileForm(isReg) {
  const v = k => esc(me[k] ?? '');
  const photo = ui.draftPhoto !== undefined ? ui.draftPhoto : me.photo;
  const dirs = me.directions || [];
- return `<form class="form" data-form="${isReg ? 'register' : 'profile'}" novalidate>
- ${isReg ? `<h2 style="font-size:26px;margin:0">1. ${esc(t('step1'))}</h2>` : ''}
+
+ /* Registration is deliberately short: a name and one way to reach you.
+    Everything else lives on the profile page, after joining. */
+ if (isReg) return `<form class="form" data-form="register" novalidate>
+ <div class="fr"><label class="f">${esc(t('fn'))} *<input type="text" name="firstName" value="${v('firstName')}" autocomplete="given-name" required></label><label class="f">${esc(t('ln'))} *<input type="text" name="lastName" value="${v('lastName')}" autocomplete="family-name" required></label></div>
+ <div class="contactBox">
+  <p class="cmTitle">${esc(['How should we reach you?','Как с вами связаться?','Siz bilan qanday bog‘lanamiz?'][LI])} *</p>
+  <div class="contactTabs" role="group">
+   <button type="button" data-cm="email" class="on">Gmail</button>
+   <button type="button" data-cm="phone">${esc(['Phone','Телефон','Telefon'][LI])}</button>
+   <button type="button" data-cm="telegram">Telegram</button>
+  </div>
+  <label class="f cmF" data-cm="email">${esc(t('email'))}<input type="email" name="email" value="${v('email')}" placeholder="name@gmail.com" autocomplete="email"></label>
+  <label class="f cmF" data-cm="phone" hidden>${esc(['Phone number','Номер телефона','Telefon raqami'][LI])}<input type="tel" name="phone" value="${v('phone')}" placeholder="+998 90 123 45 67" autocomplete="tel"></label>
+  <label class="f cmF" data-cm="telegram" hidden>${esc(['Telegram username','Имя пользователя Telegram','Telegram foydalanuvchi nomi'][LI])}<input type="text" name="telegram" value="${v('telegram')}" placeholder="@username"></label>
+ </div>
+ <div class="formEnd"><button class="btn">${esc(t('finishReg'))}</button><span class="msgline" data-msg aria-live="polite"></span></div>
+ <p class="small mute" style="margin:0">${esc(['You can add your photo, age, country and directions straight after joining.','Фото, возраст, страну и направления можно добавить сразу после регистрации.','Surat, yosh, mamlakat va yo‘nalishlarni ro‘yxatdan o‘tgach qo‘shasiz.'][LI])}</p>
+</form>`;
+
+ return `<form class="form" data-form="profile" novalidate>
  <div class="photoRow">${avatar(me, photo)}<label class="btn ghost sm">${esc(t('upload'))}<input type="file" id="photoIn" accept="image/*"></label>${photo ? `<button type="button" class="btn ghost sm" data-act="rmPhoto">${esc(t('removePhoto'))}</button>` : ''}<span class="small mute">${esc(t('photo'))} · ${esc(t('optional'))}</span></div>
  <div class="fr"><label class="f">${esc(t('fn'))} *<input type="text" name="firstName" value="${v('firstName')}" autocomplete="given-name" required></label><label class="f">${esc(t('ln'))} *<input type="text" name="lastName" value="${v('lastName')}" autocomplete="family-name" required></label></div>
- <div class="fr"><label class="f">${esc(t('age'))} *<input type="number" name="age" min="10" max="99" value="${v('age')}" required></label><label class="f">${esc(t('country'))} *<input type="text" name="country" list="countries" value="${v('country')}" autocomplete="country-name" required></label></div>
+ <div class="fr"><label class="f">${esc(t('age'))}<input type="number" name="age" min="10" max="99" value="${v('age')}"></label><label class="f">${esc(t('country'))}<input type="text" name="country" list="countries" value="${v('country')}" autocomplete="country-name"></label></div>
  <datalist id="countries">${['Uzbekistan','Russia','Kazakhstan','Kyrgyzstan','Tajikistan','Turkmenistan','Azerbaijan','Turkey','Germany','United Kingdom','USA'].map(c => `<option>${c}</option>`).join('')}</datalist>
  <div class="contactBox">
   <p class="cmTitle">${esc(['How should we reach you?','Как с вами связаться?','Siz bilan qanday bog‘lanamiz?'][LI])} *</p>
@@ -222,8 +241,7 @@ function profileForm(isReg) {
  <label class="f">${esc(t('about'))} <span class="h">${esc(t('optional'))}</span><textarea name="aboutMe">${v('aboutMe')}</textarea></label>
  <label class="f">${esc(t('skills'))} <span class="h">${esc(t('optional'))} · ${esc(t('commas'))}</span><input type="text" name="skills" value="${v('skills')}"></label>
  <label class="f">${esc(t('ach'))} <span class="h">${esc(t('optional'))}</span><textarea name="achievements">${v('achievements')}</textarea></label>
- ${isReg ? `<h2 style="font-size:26px;margin:18px 0 0">2. ${esc(t('step2'))}</h2>${dirPicker(dirs)}${goalFields()}` : ''}
- <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn">${esc(isReg ? t('finishReg') : t('save'))}</button><span class="msgline" data-msg aria-live="polite"></span></div>
+ <div class="formEnd"><button class="btn">${esc(t('save'))}</button><span class="msgline" data-msg aria-live="polite"></span></div>
 </form>`;
 }
 const dirPicker = dirs => `<div class="pick" role="group">${D.map(d => `<label class="pk${dirs.includes(d.id)?' sel':''}"><input type="checkbox" name="dir" value="${d.id}"${dirs.includes(d.id)?' checked':''}><span class="ic">${svg(d.id)}</span><span><b>${esc(d.n)}</b><span>${esc(d.d[LI])}</span></span></label>`).join('')}</div>`;
@@ -631,14 +649,14 @@ const contactOk = c => /.+@.+\..+/.test(c.email) || c.phone.replace(/\D/g,'').le
 const FORM = {
  async register(f) { const v = fd(f), dirs = [...f.querySelectorAll('input[name=dir]:checked')].map(x => x.value);
   const c = contactOf(v);
-  if (!v.firstName.trim() || !v.lastName.trim() || !v.age || !v.country.trim() || !contactOk(c) || !dirs.length) { msg(f, t('need')); return; }
-  const patch = { firstName:v.firstName.trim(), lastName:v.lastName.trim(), age:Number(v.age), country:v.country.trim(), email:c.email, phone:c.phone, telegram:c.telegram, aboutMe:v.aboutMe.trim(), skills:v.skills.trim(), achievements:v.achievements.trim(),
-   photo: ui.draftPhoto !== undefined ? ui.draftPhoto : (me.photo||''), directions:dirs, goal:v.goal.trim(), format:v.format, submitted:Date.now(), status:'new', registeredAt:Date.now() };
+  if (!v.firstName.trim() || !v.lastName.trim() || !contactOk(c)) { msg(f, t('need')); return; }
+  const patch = { firstName:v.firstName.trim(), lastName:v.lastName.trim(), email:c.email, phone:c.phone, telegram:c.telegram,
+   directions:dirs, submitted:Date.now(), status:'new', registeredAt:Date.now() };
   if (await saveMe(patch, f)) { ui.draftPhoto = undefined; location.hash = '#dashboard'; } },
  async profile(f) { const v = fd(f);
   const c = contactOf(v);
-  if (!v.firstName.trim() || !v.lastName.trim() || !v.age || !v.country.trim() || !contactOk(c)) { msg(f, t('need')); return; }
-  const patch = { firstName:v.firstName.trim(), lastName:v.lastName.trim(), age:Number(v.age), country:v.country.trim(), email:c.email, phone:c.phone, telegram:c.telegram, aboutMe:v.aboutMe.trim(), skills:v.skills.trim(), achievements:v.achievements.trim() };
+  if (!v.firstName.trim() || !v.lastName.trim() || !contactOk(c)) { msg(f, t('need')); return; }
+  const patch = { firstName:v.firstName.trim(), lastName:v.lastName.trim(), age:v.age ? Number(v.age) : '', country:(v.country||'').trim(), email:c.email, phone:c.phone, telegram:c.telegram, aboutMe:(v.aboutMe||'').trim(), skills:(v.skills||'').trim(), achievements:(v.achievements||'').trim() };
   if (ui.draftPhoto !== undefined) patch.photo = ui.draftPhoto;
   if (await saveMe(patch, f)) { ui.draftPhoto = undefined; syncCard(); render(true); msg(document.querySelector('form[data-form=profile]'), t('saved')); } },
  async programs(f) { const v = fd(f), dirs = [...f.querySelectorAll('input[name=dir]:checked')].map(x => x.value);
