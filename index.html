@@ -360,9 +360,9 @@ input[type=text],input[type=email],input[type=number],input[type=date],input[typ
  .shell.open .dock{z-index:10}
 }
 </style>
-<script src="standalone.js?v=4"></script>
-<script src="i18n.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="standalone.js?v=5"></script>
+<script src="i18n.js?v=5"></script>
+<script src="app.js?v=5"></script>
 <!-- ============ YLA THEME (dark + light, applied site-wide) ============ -->
 <style>
 /* ---------- tokens: dark ---------- */
@@ -1100,8 +1100,11 @@ h2{font-size:clamp(32px,4.2vw,56px)!important}
 /* the registration page becomes a centred two-panel card */
 .shell.authMode{display:block!important}
 .shell.authMode .side,.shell.authMode .dock,.shell.authMode .scrim,.shell.authMode .mbar{display:none!important}
-.shell.authMode .main{max-width:1200px;margin:0 auto;width:100%;
-  padding:clamp(16px,3.2vw,52px) clamp(14px,3vw,34px)!important}
+.shell.authMode .main{width:100%;max-width:none!important;margin:0 auto!important;
+  min-height:100vh;min-height:100dvh;display:flex;
+  padding:clamp(16px,3vw,44px) clamp(14px,3vw,34px)!important}
+/* margin:auto centres it and still lets a tall card scroll instead of clipping */
+.shell.authMode .authCard{margin:auto;width:100%;max-width:1080px}
 
 .authCard{display:grid;grid-template-columns:.92fr 1.08fr;border-radius:clamp(22px,2.6vw,36px);
   overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--panel)}
@@ -1125,6 +1128,9 @@ h2{font-size:clamp(32px,4.2vw,56px)!important}
   background:#E8D8C4;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat;
   position:relative;z-index:1}
 
+html[lang=ru] .authSide h2{font-size:clamp(22px,2.1vw,31px)!important;max-width:17ch}
+html[lang=ru] .authBody .ph h1{font-size:clamp(24px,2.3vw,34px)!important}
+.authSide h2{overflow-wrap:break-word}
 .authBody{padding:clamp(24px,3vw,48px);background:transparent}
 .authBody .ph{border:0!important;padding:0!important;margin:0 0 20px!important;display:block!important}
 .authBody .ph h1{font-size:clamp(27px,2.8vw,40px)!important;margin:0 0 8px!important}
