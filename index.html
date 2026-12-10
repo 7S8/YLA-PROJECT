@@ -1429,8 +1429,48 @@ window.YLA_TELEGRAM_BOT     = '';
   /* load the committed layer once, before the first paint we can manage */
   fetch('content.json', {cache:'no-cache'})
     .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j && typeof j === 'object') { baseContent = j; applyContent(); applyPhotos(); } })
+    .then(function (j) {
+      if (!j || typeof j !== 'object') return;
+      baseContent = j.text || {};
+      if (j.photos) {
+        if (j.photos.hero && baseContent['photo.hero'] === undefined) baseContent['photo.hero'] = j.photos.hero;
+        if (j.photos.work && baseContent['photo.work'] === undefined) baseContent['photo.work'] = j.photos.work;
+      }
+      /* published records replace the shipped samples, but never overwrite
+         anything this browser has actually edited */
+      if (j.data) publishData(j.data);
+      applyContent(); applyPhotos();
+    })
     .catch(function () {});
+
+  function publishData(data) {
+    var SKEY = 'yla-standalone-v1', store;
+    try { store = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { return; }
+    var touched = false;
+    Object.keys(data).forEach(function (col) {
+      var keys = Object.keys(store).filter(function (k) {
+        return k.indexOf(col + '/') === 0 && k.split('/').length === 2;
+      });
+      var allSamples = keys.every(function (k) { return store[k] && store[k].sample; });
+      if (!allSamples) return;               /* this browser edited them - leave alone */
+      keys.forEach(function (k) { delete store[k]; });
+      (data[col] || []).forEach(function (it) {
+        var o = {}; Object.keys(it).forEach(function (f) { if (f !== 'id') o[f] = it[f]; });
+        store[col + '/' + (it.id || ('p' + Math.random().toString(36).slice(2, 9)))] = o;
+      });
+      touched = true;
+    });
+    if (!touched) return;
+    try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) {}
+    /* the app reads its collections at startup, so show the published ones
+       with a single reload, guarded so it can never loop */
+    try {
+      if (!sessionStorage.getItem('yla-pub-applied')) {
+        sessionStorage.setItem('yla-pub-applied', '1');
+        location.reload();
+      }
+    } catch (e) {}
+  }
 
   function wire(){ reveal(); sso(); toggles(); authLayout(); contactTabs(); gallery(); adminOut(); heroArt(); waves(); journey(); adminLink(); siteTab(); applyContent(); applyPhotos(); }
 

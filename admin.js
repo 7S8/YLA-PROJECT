@@ -1,0 +1,481 @@
+/* YLA PROJECT — standalone admin panel.
+   Reads and writes the same browser storage the site uses:
+     yla-standalone-v1  — events, news, mentors, opportunities, volunteering, partners, members
+     yla-content-v1     — page text and photos
+   "Опубликовать" exports content.json; commit that file and every visitor
+   sees the changes instead of just this browser. */
+(function () {
+'use strict';
+
+/* ---------------- storage ---------------- */
+var SKEY = 'yla-standalone-v1';
+var CKEY = 'yla-content-v1';
+var store = {}, content = {};
+function load() {
+  try { store = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { store = {}; }
+  try { content = JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch (e) { content = {}; }
+}
+function saveStore() { try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) { full(); } }
+function saveContent() { try { localStorage.setItem(CKEY, JSON.stringify(content)); } catch (e) { full(); } }
+function full() { alert('Хранилище браузера переполнено. Удалите часть фотографий или загружайте файлы меньшего размера.'); }
+load();
+
+function list(col) {
+  return Object.keys(store)
+    .filter(function (k) { return k.indexOf(col + '/') === 0 && k.split('/').length === 2; })
+    .map(function (k) { var o = JSON.parse(JSON.stringify(store[k])); o.id = k.split('/')[1]; return o; });
+}
+function put(col, id, obj) { var o = JSON.parse(JSON.stringify(obj)); delete o.id; store[col + '/' + id] = o; saveStore(); }
+function del(col, id) { delete store[col + '/' + id]; saveStore(); }
+function newId() { return 'x' + Math.random().toString(36).slice(2, 9); }
+
+/* ---------------- login ---------------- */
+var SALT = 'yla-admin-v1:';
+var U_HASH = '2550e2f721e42d8e43918613b32de1ef68b550d2972fb9be4e0551cff261fe82';
+var P_HASH = 'd33bdc28409f6237ac7b0153e76565c909779b613121cffd42c43aaa8b93403a';
+function sha(str) {
+  if (!(window.crypto && crypto.subtle)) return Promise.resolve(null);
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (b) {
+    return Array.prototype.map.call(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+  });
+}
+var loginEl = document.getElementById('login');
+var appEl = document.getElementById('app');
+function unlocked() { try { return sessionStorage.getItem('yla-admin-ok') === '1'; } catch (e) { return false; } }
+function openApp() { loginEl.style.display = 'none'; appEl.classList.add('on'); go(localStorage.getItem('yla-admin-view') || 'site'); }
+
+loginEl.querySelector('form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var f = ev.target, err = loginEl.querySelector('.err');
+  Promise.all([sha(SALT + f.u.value.trim().toLowerCase()), sha(SALT + f.p.value)]).then(function (h) {
+    if (h[0] === null) { err.textContent = 'Нужен https, иначе проверка пароля не работает.'; err.hidden = false; return; }
+    if (h[0] === U_HASH && h[1] === P_HASH) {
+      try { sessionStorage.setItem('yla-admin-ok', '1'); } catch (e) {}
+      openApp();
+    } else {
+      err.textContent = 'Неверное имя пользователя или пароль.'; err.hidden = false;
+      f.p.value = ''; f.p.focus();
+    }
+  });
+});
+document.getElementById('out').addEventListener('click', function () {
+  try { sessionStorage.removeItem('yla-admin-ok'); } catch (e) {}
+  location.reload();
+});
+
+/* theme */
+var themeBtn = document.getElementById('theme');
+function paintTheme() {
+  var d = document.documentElement.getAttribute('data-theme') !== 'light';
+  themeBtn.textContent = d ? 'Светлая тема' : 'Тёмная тема';
+}
+try { var th = localStorage.getItem('yla-theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}
+paintTheme();
+themeBtn.addEventListener('click', function () {
+  var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('yla-theme', next); } catch (e) {}
+  paintTheme();
+});
+
+/* ---------------- schema ---------------- */
+var DIRS = [['mentor','Менторство'],['lead','Лидерство'],['start','Стартапы'],['intl','Международное'],
+            ['edu','Образование'],['net','Сообщество'],['res','Исследования'],['emp','Развитие']];
+var OTYPES = [['competition','Конкурс'],['scholarship','Стипендия'],['internship','Стажировка'],['program','Программа']];
+var SCH = {
+  events:        [['title','Название','text'],['date','Дата','date'],['time','Время','time'],['place','Место','text'],['dir','Направление','dir'],['desc','Описание','area'],['results','Итоги','area']],
+  news:          [['title','Заголовок','text'],['date','Дата','date'],['cat','Рубрика','text'],['body','Текст','area']],
+  mentors:       [['name','Имя','text'],['field','Сфера','text'],['dir','Направление','dir'],['langs','Языки','text'],['bio','О менторе','area']],
+  opportunities: [['title','Название','text'],['type','Тип','otype'],['deadline','Дедлайн','date'],['dir','Направление','dir'],['link','Ссылка','url'],['desc','Описание','area']],
+  volunteering:  [['title','Название','text'],['deadline','Дедлайн','date'],['tasks','Задачи','area'],['req','Требования','area']],
+  partners:      [['name','Название','text'],['type','Тип','text'],['link','Ссылка','url'],['desc','Описание','area']]
+};
+var TITLES = {
+  site:'Тексты страницы', photos:'Фотографии', events:'Мероприятия', news:'Новости',
+  mentors:'Менторы', opportunities:'Возможности', volunteering:'Волонтёрство',
+  partners:'Партнёры', members:'Участники', publish:'Опубликовать'
+};
+var SUBS = {
+  site:'Заголовки и подписи на главной странице. Каждый язык редактируется отдельно.',
+  photos:'Фото в шапке и галерея «Наша работа». Снимки уменьшаются до 1600px.',
+  members:'Люди, зарегистрировавшиеся в этом браузере. Только просмотр.',
+  publish:'Сохраните файл и добавьте его в проект — тогда изменения увидят все.'
+};
+
+/* ---------------- content helpers ---------------- */
+function cText() { content.text = content.text || {}; return content.text; }
+function cPhotos() { content.photos = content.photos || {}; return content.photos; }
+function tGet(key, lang) { var t = cText()[key]; return (t && t[lang]) || ''; }
+function tSet(key, lang, val) {
+  var t = cText();
+  if (!t[key]) t[key] = {};
+  if (val) t[key][lang] = val; else delete t[key][lang];
+  if (!Object.keys(t[key]).length) delete t[key];
+  saveContent();
+}
+
+function shrink(file, maxW, cb) {
+  var fr = new FileReader();
+  fr.onload = function () {
+    var im = new Image();
+    im.onload = function () {
+      var w = im.width, h = im.height;
+      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(im, 0, 0, w, h);
+      cb(cv.toDataURL('image/jpeg', 0.82));
+    };
+    im.onerror = function () { cb(null); };
+    im.src = fr.result;
+  };
+  fr.onerror = function () { cb(null); };
+  fr.readAsDataURL(file);
+}
+
+/* ---------------- views ---------------- */
+var view = document.getElementById('view');
+var cur = 'site';
+var editing = null;
+
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function header(key, right) {
+  var ph = el('div', 'ph');
+  var l = el('div');
+  l.appendChild(el('h1', null, TITLES[key]));
+  if (SUBS[key]) l.appendChild(el('p', null, SUBS[key]));
+  ph.appendChild(l);
+  if (right) ph.appendChild(right);
+  return ph;
+}
+function flash(node, text) {
+  var m = node.querySelector('.msg') || node.appendChild(el('span', 'msg'));
+  m.textContent = text || 'Сохранено';
+  setTimeout(function () { m.textContent = ''; }, 1500);
+}
+
+/* --- page text --- */
+var FIELDS = [
+  ['hero.kick','Надпись над заголовком'],
+  ['hero.a','Заголовок — первая часть'],
+  ['hero.b','Заголовок — цветная часть'],
+  ['hero.lede','Фраза под заголовком'],
+  ['programs.kick','Надпись «Наши программы»'],
+  ['programs.title','Заголовок программ'],
+  ['programs.text','Абзац о программах'],
+  ['steps.title','Заголовок «Три шага»'],
+  ['tools.title','Заголовок «Инструменты»'],
+  ['cta.title','Заголовок внизу страницы'],
+  ['cta.text','Фраза внизу страницы']
+];
+var DIRIDS = ['mentor','lead','start','intl','edu','net','res','emp'];
+var editLang = 'ru';
+
+function viewSite() {
+  view.innerHTML = '';
+  var sel = el('label', 'f');
+  sel.appendChild(el('span', null, 'Язык редактирования'));
+  var s = el('select');
+  [['en','English'],['ru','Русский'],['uz','O‘zbekcha']].forEach(function (o) {
+    var op = el('option', null, o[1]); op.value = o[0]; s.appendChild(op);
+  });
+  s.value = editLang;
+  s.addEventListener('change', function () { editLang = s.value; viewSite(); });
+  sel.appendChild(s);
+  sel.style.maxWidth = '240px';
+  view.appendChild(header('site', sel));
+
+  function block(title, items) {
+    var c = el('div', 'card');
+    c.appendChild(el('h3', null, title));
+    var g = el('div', 'grid2');
+    g.style.marginTop = '16px';
+    items.forEach(function (f) {
+      var lab = el('label', 'f');
+      lab.appendChild(el('span', null, f[1]));
+      var i = el('input'); i.type = 'text';
+      i.value = tGet(f[0], editLang);
+      i.placeholder = 'оставьте пустым — останется как есть';
+      i.addEventListener('input', function () { tSet(f[0], editLang, i.value.trim()); flash(c); });
+      lab.appendChild(i);
+      g.appendChild(lab);
+    });
+    c.appendChild(g);
+    c.appendChild(el('span', 'msg'));
+    view.appendChild(c);
+  }
+  block('Главная страница', FIELDS);
+  var dirItems = [];
+  DIRIDS.forEach(function (id, n) {
+    dirItems.push(['dir.' + id + '.name', (n + 1) + '. Название']);
+    dirItems.push(['dir.' + id + '.tag', (n + 1) + '. Подпись']);
+  });
+  block('Восемь направлений', dirItems);
+}
+
+/* --- photos --- */
+function viewPhotos() {
+  view.innerHTML = '';
+  view.appendChild(header('photos'));
+  var c = el('div', 'card');
+  c.appendChild(el('p', 'hint', 'Фото хранятся в этом браузере. Чтобы их увидели все, нажмите «Опубликовать» и добавьте файл в проект. В галерее держите примерно до 10 снимков.'));
+
+  var p = cPhotos();
+
+  var row1 = el('div', 'picRow');
+  row1.appendChild(el('b', null, 'Фото в шапке'));
+  var t1 = el('div', 'thumb big');
+  if (p.hero) t1.style.backgroundImage = 'url("' + p.hero + '")';
+  row1.appendChild(t1);
+  var add1 = el('label', 'btn ghost sm', 'Выбрать файл');
+  var in1 = el('input'); in1.type = 'file'; in1.accept = 'image/*'; in1.hidden = true;
+  in1.addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    shrink(f, 1600, function (url) { if (!url) return; p.hero = url; saveContent(); viewPhotos(); });
+  });
+  add1.appendChild(in1); row1.appendChild(add1);
+  if (p.hero) {
+    var rm1 = el('button', 'btn ghost sm', 'Удалить');
+    rm1.type = 'button';
+    rm1.addEventListener('click', function () { delete p.hero; saveContent(); viewPhotos(); });
+    row1.appendChild(rm1);
+  }
+  c.appendChild(row1);
+
+  var row2 = el('div', 'picRow');
+  row2.appendChild(el('b', null, 'Галерея «Наша работа»'));
+  var strip = el('div', 'strip');
+  var work = p.work || [];
+  work.forEach(function (src, n) {
+    var t = el('div', 'thumb');
+    t.style.backgroundImage = 'url("' + src + '")';
+    var x = el('button', 'x', '×'); x.type = 'button';
+    x.addEventListener('click', function () { work.splice(n, 1); p.work = work.length ? work : undefined; if (!work.length) delete p.work; saveContent(); viewPhotos(); });
+    t.appendChild(x); strip.appendChild(t);
+  });
+  row2.appendChild(strip);
+  var add2 = el('label', 'btn ghost sm', 'Добавить фото');
+  var in2 = el('input'); in2.type = 'file'; in2.accept = 'image/*'; in2.multiple = true; in2.hidden = true;
+  in2.addEventListener('change', function (e) {
+    var files = Array.prototype.slice.call(e.target.files), left = files.length;
+    if (!left) return;
+    files.forEach(function (f) {
+      shrink(f, 1600, function (url) {
+        if (url) work.push(url);
+        if (--left === 0) { p.work = work; saveContent(); viewPhotos(); }
+      });
+    });
+  });
+  add2.appendChild(in2); row2.appendChild(add2);
+  c.appendChild(row2);
+  view.appendChild(c);
+}
+
+/* --- collections --- */
+function fieldInput(f, val) {
+  var lab = el('label', 'f');
+  lab.appendChild(el('span', null, f[1]));
+  var i;
+  if (f[2] === 'area') { i = el('textarea'); }
+  else if (f[2] === 'dir') {
+    i = el('select');
+    var none = el('option', null, '—'); none.value = ''; i.appendChild(none);
+    DIRS.forEach(function (d) { var o = el('option', null, d[1]); o.value = d[0]; i.appendChild(o); });
+  } else if (f[2] === 'otype') {
+    i = el('select');
+    OTYPES.forEach(function (d) { var o = el('option', null, d[1]); o.value = d[0]; i.appendChild(o); });
+  } else { i = el('input'); i.type = f[2] === 'url' ? 'url' : f[2] === 'date' ? 'date' : f[2] === 'time' ? 'text' : 'text'; }
+  i.name = f[0];
+  i.value = val == null ? '' : val;
+  lab.appendChild(i);
+  return lab;
+}
+
+function viewCol(col) {
+  view.innerHTML = '';
+  var addBtn = el('button', 'btn', '+ Добавить');
+  addBtn.type = 'button';
+  addBtn.addEventListener('click', function () { editing = {__new: true}; viewCol(col); });
+  view.appendChild(header(col, editing ? null : addBtn));
+
+  if (editing) {
+    var c = el('div', 'card');
+    c.appendChild(el('h3', null, editing.__new ? 'Новая запись' : 'Редактирование'));
+    var form = el('form');
+    var g = el('div', 'grid2'); g.style.margin = '16px 0';
+    SCH[col].forEach(function (f) {
+      var wrap = fieldInput(f, editing[f[0]]);
+      if (f[2] === 'area') wrap.style.gridColumn = '1 / -1';
+      g.appendChild(wrap);
+    });
+    form.appendChild(g);
+    var bar = el('div', 'bar');
+    var save = el('button', 'btn', 'Сохранить'); save.type = 'submit';
+    var cancel = el('button', 'btn ghost', 'Отмена'); cancel.type = 'button';
+    cancel.addEventListener('click', function () { editing = null; viewCol(col); });
+    bar.appendChild(save); bar.appendChild(cancel);
+    form.appendChild(bar);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var obj = {};
+      SCH[col].forEach(function (f) { obj[f[0]] = (form.elements[f[0]].value || '').trim(); });
+      var first = SCH[col][0][0];
+      if (!obj[first]) { alert('Заполните поле «' + SCH[col][0][1] + '».'); return; }
+      put(col, editing.__new ? newId() : editing.id, obj);
+      editing = null; viewCol(col);
+    });
+    c.appendChild(form);
+    view.appendChild(c);
+    return;
+  }
+
+  var items = list(col);
+  var c2 = el('div', 'card');
+  if (!items.length) { c2.appendChild(el('div', 'empty', 'Пока ничего нет. Нажмите «Добавить».')); }
+  items.forEach(function (it) {
+    var r = el('div', 'rec');
+    var m = el('div', 'meta');
+    var b = el('b', null, it.title || it.name || '(без названия)');
+    if (it.sample) { var s = el('span', 'tagS', 'пример'); b.appendChild(s); }
+    m.appendChild(b);
+    var sub = [it.date || it.deadline, it.time, it.place, it.cat, it.field, it.type].filter(Boolean).join(' · ');
+    if (sub) m.appendChild(el('span', null, sub));
+    r.appendChild(m);
+    var acts = el('div', 'acts');
+    var ed = el('button', 'btn ghost sm', 'Изменить'); ed.type = 'button';
+    ed.addEventListener('click', function () { editing = it; viewCol(col); });
+    var rm = el('button', 'btn danger sm', 'Удалить'); rm.type = 'button';
+    rm.addEventListener('click', function () {
+      if (!confirm('Удалить «' + (it.title || it.name) + '»? Это нельзя отменить.')) return;
+      del(col, it.id); viewCol(col);
+    });
+    acts.appendChild(ed); acts.appendChild(rm);
+    r.appendChild(acts);
+    c2.appendChild(r);
+  });
+  view.appendChild(c2);
+}
+
+/* --- members --- */
+function viewMembers() {
+  view.innerHTML = '';
+  view.appendChild(header('members'));
+  var items = list('members').filter(function (m) { return m.registeredAt; });
+  var c = el('div', 'card');
+  if (!items.length) c.appendChild(el('div', 'empty', 'В этом браузере ещё никто не зарегистрировался.'));
+  items.forEach(function (m) {
+    var r = el('div', 'rec');
+    var meta = el('div', 'meta');
+    meta.appendChild(el('b', null, [m.firstName, m.lastName].filter(Boolean).join(' ') || '(без имени)'));
+    var sub = [m.email, m.phone, m.telegram ? '@' + m.telegram : '', m.country].filter(Boolean).join(' · ');
+    meta.appendChild(el('span', null, sub));
+    r.appendChild(meta);
+    c.appendChild(r);
+  });
+  view.appendChild(c);
+}
+
+/* --- publish --- */
+function viewPublish() {
+  view.innerHTML = '';
+  view.appendChild(header('publish'));
+
+  var box = el('div', 'pub');
+  box.appendChild(el('h3', null, 'Как опубликовать изменения'));
+  box.appendChild(el('p', null, 'Пока изменения живут только в этом браузере. Чтобы их увидели все посетители, сохраните файл и добавьте его в проект.'));
+  var ol = el('ol');
+  ['Нажмите «Скачать content.json».',
+   'Положите файл рядом с index.html в папке проекта.',
+   'Сделайте git add, git commit и git push.',
+   'Через минуту сайт у всех обновится.'].forEach(function (t) { ol.appendChild(el('li', null, t)); });
+  box.appendChild(ol);
+  var dl = el('button', 'btn', 'Скачать content.json'); dl.type = 'button';
+  dl.addEventListener('click', function () {
+    var out = {text: content.text || {}, photos: content.photos || {}, data: {}};
+    Object.keys(SCH).forEach(function (col) { out.data[col] = list(col); });
+    var blob = new Blob([JSON.stringify(out, null, 1)], {type: 'application/json'});
+    var a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'content.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  });
+  box.appendChild(dl);
+  view.appendChild(box);
+
+  var c = el('div', 'card');
+  c.appendChild(el('h3', null, 'Загрузить файл обратно'));
+  c.appendChild(el('p', 'hint', 'Если вы редактируете с другого компьютера, откройте здесь сохранённый content.json.'));
+  var imp = el('label', 'btn ghost sm', 'Выбрать content.json');
+  var fi = el('input'); fi.type = 'file'; fi.accept = 'application/json'; fi.hidden = true;
+  fi.addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var j = JSON.parse(fr.result);
+        content.text = j.text || {}; content.photos = j.photos || {};
+        saveContent();
+        if (j.data) {
+          Object.keys(j.data).forEach(function (col) {
+            list(col).forEach(function (it) { del(col, it.id); });
+            (j.data[col] || []).forEach(function (it) { put(col, it.id || newId(), it); });
+          });
+        }
+        alert('Файл загружен.');
+        go('publish');
+      } catch (err) { alert('Это не похоже на content.json'); }
+    };
+    fr.readAsText(f);
+  });
+  imp.appendChild(fi);
+  c.appendChild(imp);
+  view.appendChild(c);
+
+  var c2 = el('div', 'card');
+  c2.appendChild(el('h3', null, 'Сбросить мои правки'));
+  c2.appendChild(el('p', 'hint', 'Удаляет тексты и фото, изменённые в этом браузере. Записи мероприятий и новостей не трогает.'));
+  var rs = el('button', 'btn danger sm', 'Сбросить'); rs.type = 'button';
+  rs.addEventListener('click', function () {
+    if (!confirm('Удалить все правки текстов и фото в этом браузере?')) return;
+    content = {}; saveContent(); alert('Готово.'); go('site');
+  });
+  c2.appendChild(rs);
+  view.appendChild(c2);
+}
+
+/* ---------------- routing ---------------- */
+function counts() {
+  document.querySelectorAll('aside button.nav').forEach(function (b) {
+    var v = b.dataset.v, i = b.querySelector('i');
+    if (!i) return;
+    i.textContent = v === 'members'
+      ? String(list('members').filter(function (m) { return m.registeredAt; }).length)
+      : String(list(v).length);
+  });
+}
+function go(v) {
+  cur = v;
+  try { localStorage.setItem('yla-admin-view', v); } catch (e) {}
+  editing = null;
+  document.querySelectorAll('aside button.nav').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
+  if (v === 'site') viewSite();
+  else if (v === 'photos') viewPhotos();
+  else if (v === 'members') viewMembers();
+  else if (v === 'publish') viewPublish();
+  else if (SCH[v]) viewCol(v);
+  else viewSite();
+  counts();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('aside button.nav').forEach(function (b) {
+  b.addEventListener('click', function () { go(b.dataset.v); });
+});
+
+if (unlocked()) openApp();
+else setTimeout(function () { var i = loginEl.querySelector('input'); if (i) i.focus(); }, 80);
+
+})();
