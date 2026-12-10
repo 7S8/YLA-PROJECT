@@ -113,9 +113,9 @@ function landing() {
  ${langSwitch()}<span class="dj">${cta}</span>${burger('menu')}
 </div></header>
 <section class="hero gh"><div class="hin">
- <div class="htx"><p class="kick">${esc(t('tag')).toUpperCase()}</p>
-  <h1>${esc(t('heroA'))} <span class="grad">${esc(t('heroB'))}</span></h1>
-  <p class="lede">${esc(t('heroP'))}</p>
+ <div class="htx"><p class="kick" data-c="hero.kick">${esc(t('tag')).toUpperCase()}</p>
+  <h1><span data-c="hero.a">${esc(t('heroA'))}</span> <span class="grad" data-c="hero.b">${esc(t('heroB'))}</span></h1>
+  <p class="lede" data-c="hero.lede">${esc(t('heroP'))}</p>
   <div class="ctas">${reg() ? `<a class="btn" href="#dashboard">${esc(t('myCabinet'))}</a>` : `<a class="btn" href="#register">${esc(t('ctaJoin'))}</a>`}<a class="btn ghost" href="#assistant">${esc(t('ctaAI'))}</a></div></div>
  <div class="heroArt" aria-hidden="true"></div>
  <div class="hfl" aria-hidden="true">
@@ -126,11 +126,11 @@ function landing() {
  </div>
 </div></section>
 <section class="sec"><div class="in">
- <div class="split2"><div><p class="kick">${esc(t('ourPrograms')).toUpperCase()}</p><h2>${esc(t('dirsT'))}</h2></div><p class="mute">${esc(t('missionP'))}</p></div>
- <div class="dirs">${D.map(d => `<a class="dir gl" href="#programs"><span class="ic">${svg(d.id)}</span><h3>${esc(d.n)}</h3><p class="dtag">${esc(d.g[LI])}</p><span class="dgo" aria-hidden="true">→</span></a>`).join('')}</div>
+ <div class="split2"><div><p class="kick" data-c="programs.kick">${esc(t('ourPrograms')).toUpperCase()}</p><h2 data-c="programs.title">${esc(t('dirsT'))}</h2></div><p class="mute" data-c="programs.text">${esc(t('missionP'))}</p></div>
+ <div class="dirs">${D.map(d => `<a class="dir gl" href="#programs"><span class="ic">${svg(d.id)}</span><h3 data-c="dir.${d.id}.name">${esc(d.n)}</h3><p class="dtag" data-c="dir.${d.id}.tag">${esc(d.g[LI])}</p><span class="dgo" aria-hidden="true">→</span></a>`).join('')}</div>
 </div></section>
 <section class="sec stepsSec"><div class="in">
- <div class="split2"><div><p class="kick">${esc(['HOW IT WORKS','КАК ЭТО РАБОТАЕТ','QANDAY ISHLAYDI'][LI])}</p><h2>${esc(t('howT'))}</h2></div><p class="mute">${esc(['Joining is short on purpose. You tell us your name, we take it from there.','Регистрация намеренно короткая. Вы оставляете имя — дальше наша работа.','Ro‘yxatdan o‘tish ataylab qisqa. Siz ismingizni qoldirasiz, qolgani bizdan.'][LI])}</p></div>
+ <div class="split2"><div><p class="kick" data-c="steps.kick">${esc(['HOW IT WORKS','КАК ЭТО РАБОТАЕТ','QANDAY ISHLAYDI'][LI])}</p><h2 data-c="steps.title">${esc(t('howT'))}</h2></div><p class="mute">${esc(['Joining is short on purpose. You tell us your name, we take it from there.','Регистрация намеренно короткая. Вы оставляете имя — дальше наша работа.','Ro‘yxatdan o‘tish ataylab qisqa. Siz ismingizni qoldirasiz, qolgani bizdan.'][LI])}</p></div>
  <div class="steps">${[
   {t:['Create your account','Создайте аккаунт','Hisob yarating'],
    p:['Your name and one way to reach you. It takes under a minute.','Имя и один способ связи. Меньше минуты.','Ismingiz va bitta bog‘lanish usuli. Bir daqiqadan kam.']},
@@ -141,7 +141,7 @@ function landing() {
  ].map((st, i) => `<div class="step"><span class="sn">0${i+1}</span><h3>${esc(st.t[LI])}</h3><p>${esc(st.p[LI])}</p></div>`).join('')}</div>
 </div></section>
 <section class="sec toolsSec" style="padding-top:0"><div class="in">
- <div class="split2"><div><p class="kick">${esc(['TOOLS','ИНСТРУМЕНТЫ','VOSITALAR'][LI])}</p><h2>${esc(['Free tools, no account needed','Бесплатные инструменты без регистрации','Ro‘yxatdan o‘tmasdan bepul vositalar'][LI])}</h2></div><p class="mute">${esc(['Work out your GPA, convert grades between systems, plan an IELTS target band, and find AI assistants you can use at no cost.','Посчитайте GPA, переведите оценки между системами, спланируйте балл IELTS и найдите ИИ-помощников, которыми можно пользоваться бесплатно.','GPA hisoblang, baholarni tizimlar orasida o‘tkazing, IELTS ballini rejalashtiring va bepul ishlatish mumkin bo‘lgan sun’iy intellekt yordamchilarini toping.'][LI])}</p></div>
+ <div class="split2"><div><p class="kick" data-c="tools.kick">${esc(['TOOLS','ИНСТРУМЕНТЫ','VOSITALAR'][LI])}</p><h2 data-c="tools.title">${esc(['Free tools, no account needed','Бесплатные инструменты без регистрации','Ro‘yxatdan o‘tmasdan bepul vositalar'][LI])}</h2></div><p class="mute">${esc(['Work out your GPA, convert grades between systems, plan an IELTS target band, and find AI assistants you can use at no cost.','Посчитайте GPA, переведите оценки между системами, спланируйте балл IELTS и найдите ИИ-помощников, которыми можно пользоваться бесплатно.','GPA hisoblang, baholarni tizimlar orasida o‘tkazing, IELTS ballini rejalashtiring va bepul ishlatish mumkin bo‘lgan sun’iy intellekt yordamchilarini toping.'][LI])}</p></div>
  <div class="tools2">
   <a class="gl tool2" href="#calc"><p class="kick">${esc(t('calc'))}</p>
    <h3>${esc(['Know your numbers','Знайте свои цифры','Raqamlaringizni biling'][LI])}</h3>
@@ -169,7 +169,7 @@ function landing() {
  <div class="gl panel"><div class="rowhead"><h3>${esc(t('latestNews'))}</h3><a href="#news">${esc(t('seeAll'))} →</a></div>
   ${nw.length ? nw.map(n => { const x = dayMon(n.date); return `<a class="li" href="#news"><span class="d">${x.d}<small>${esc(x.m)}</small></span><span><b>${esc(n.title)}</b><span>${esc(n.cat||'')}</span></span></a>`; }).join('') : `<p class="mute">${esc(t('noNews'))}</p>`}${sampleNote(nw)}</div>
 </div></section>
-<section class="sec" style="padding-top:0"><div class="in band"><div><h2>${esc(t('ctaT'))}</h2><p>${esc(t('ctaP'))}</p></div>${reg() ? `<a class="btn" href="#dashboard">${esc(t('myCabinet'))}</a>` : `<a class="btn" href="#register">${esc(t('ctaBtn'))}</a>`}</div></section>
+<section class="sec" style="padding-top:0"><div class="in band"><div><h2 data-c="cta.title">${esc(t('ctaT'))}</h2><p data-c="cta.text">${esc(t('ctaP'))}</p></div>${reg() ? `<a class="btn" href="#dashboard">${esc(t('myCabinet'))}</a>` : `<a class="btn" href="#register">${esc(t('ctaBtn'))}</a>`}</div></section>
 ${footer()}`;
 }
 function footer() {
@@ -561,8 +561,8 @@ V.aitools = () => { const list = AIT.filter(a => ui.aiTab === 'all' || a.u.inclu
 
 /* ---------- admin ---------- */
 V.admin = () => { if (!admin) return head(t('admin')) + `<div class="empty">—</div>`;
- const tabs = `<div class="tabs">${['members','inbox','content'].map(k => `<button type="button" data-act="adTab" data-v="${k}" class="${ui.adTab===k?'on':''}">${esc(t('t'+k[0].toUpperCase()+k.slice(1)))}</button>`).join('')}</div>`;
- return head(t('admin'), t('adminP')) + tabs + (ui.adTab === 'members' ? adMembers() : ui.adTab === 'inbox' ? adInbox() : adContent()); };
+ const tabs = `<div class="tabs">${['members','inbox','content','site'].map(k => `<button type="button" data-act="adTab" data-v="${k}" class="${ui.adTab===k?'on':''}">${esc(k === 'site' ? ['Site text & photos','Тексты и фото','Matn va suratlar'][LI] : t('t'+k[0].toUpperCase()+k.slice(1)))}</button>`).join('')}</div>`;
+ return head(t('admin'), t('adminP')) + tabs + (ui.adTab === 'members' ? adMembers() : ui.adTab === 'inbox' ? adInbox() : ui.adTab === 'site' ? '<div id="adSite"></div>' : adContent()); };
 const regMembers = () => members.filter(m => m.registeredAt).sort((a,b) => (b.submitted||0) - (a.submitted||0));
 const stSel = (id, field, key, keys, cur, pre) => `<select data-st="${esc(id)}" data-field="${field}" data-key="${esc(key||'')}">${selectOpts(keys, cur, pre)}</select>`;
 function adMembers() { const list = regMembers();
