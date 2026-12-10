@@ -15,8 +15,8 @@ function load() {
   try { store = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { store = {}; }
   try { content = JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch (e) { content = {}; }
 }
-function saveStore() { try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) { full(); } }
-function saveContent() { try { localStorage.setItem(CKEY, JSON.stringify(content)); } catch (e) { full(); } }
+function saveStore() { try { localStorage.setItem(SKEY, JSON.stringify(store)); } catch (e) { full(); } if (window.__snapReady) snapshotSoon('автоматически'); }
+function saveContent() { try { localStorage.setItem(CKEY, JSON.stringify(content)); } catch (e) { full(); } if (window.__snapReady) snapshotSoon('автоматически'); }
 function full() { alert('Хранилище браузера переполнено. Удалите часть фотографий или загружайте файлы меньшего размера.'); }
 load();
 
@@ -93,13 +93,14 @@ var SCH = {
 var TITLES = {
   site:'Тексты страницы', photos:'Фотографии', events:'Мероприятия', news:'Новости',
   mentors:'Менторы', opportunities:'Возможности', volunteering:'Волонтёрство',
-  partners:'Партнёры', members:'Участники', publish:'Опубликовать'
+  partners:'Партнёры', members:'Участники', publish:'Опубликовать', backups:'Резервные копии'
 };
 var SUBS = {
   site:'Заголовки и подписи на главной странице. Каждый язык редактируется отдельно.',
   photos:'Фото в шапке и галерея «Наша работа». Снимки уменьшаются до 1600px.',
   members:'Люди, зарегистрировавшиеся в этом браузере. Только просмотр.',
-  publish:'Сохраните файл и добавьте его в проект — тогда изменения увидят все.'
+  publish:'Нажмите одну кнопку — и сайт обновится у всех.',
+  backups:'Копии состояния сайта. Создаются автоматически и хранятся в этом браузере.'
 };
 
 /* ---------------- content helpers ---------------- */
@@ -447,14 +448,123 @@ function viewPublish() {
   view.appendChild(c2);
 }
 
+
+/* ================= BACKUPS ================= */
+var BKEY = 'yla-backups-v1';
+var BMAX = 12;
+function backups() {
+  try { return JSON.parse(localStorage.getItem(BKEY) || '[]') || []; } catch (e) { return []; }
+}
+function snapshotNow(label) {
+  var snap = {at: Date.now(), label: label || '', body: exportObj()};
+  var all = backups();
+  var last = all[0];
+  if (last && JSON.stringify(last.body) === JSON.stringify(snap.body)) return;
+  all.unshift(snap);
+  while (all.length > BMAX) all.pop();
+  try { localStorage.setItem(BKEY, JSON.stringify(all)); }
+  catch (e) {
+    while (all.length > 3) all.pop();
+    try { localStorage.setItem(BKEY, JSON.stringify(all)); } catch (e2) {}
+  }
+}
+var snapTimer = null;
+function snapshotSoon(label) {
+  clearTimeout(snapTimer);
+  snapTimer = setTimeout(function () { snapshotNow(label); }, 2500);
+}
+function restoreSnap(body) {
+  content.text = body.text || {};
+  content.photos = body.photos || {};
+  saveContent();
+  if (body.data) {
+    Object.keys(SCH).forEach(function (col) {
+      list(col).forEach(function (it) { del(col, it.id); });
+      (body.data[col] || []).forEach(function (it) { put(col, it.id || newId(), it); });
+    });
+  }
+}
+function exportObj() {
+  var out = {text: content.text || {}, photos: content.photos || {}, data: {}};
+  Object.keys(SCH).forEach(function (col) { out.data[col] = list(col); });
+  return out;
+}
+function bytes(n) {
+  if (n < 1024) return n + ' Б';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' КБ';
+  return (n / 1048576).toFixed(1) + ' МБ';
+}
+function whenStr(ts) {
+  var d = new Date(ts);
+  return d.toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+}
+
+function viewBackups() {
+  view.innerHTML = '';
+  view.appendChild(header('backups'));
+
+  var bar = el('div', 'card');
+  bar.appendChild(el('h3', null, 'Сделать копию сейчас'));
+  bar.appendChild(el('p', 'hint', 'Копии создаются сами при каждом изменении и перед публикацией. Хранятся последние ' + BMAX + ' в этом браузере.'));
+  var b1 = el('button', 'btn sm', 'Сохранить копию'); b1.type = 'button';
+  b1.addEventListener('click', function () { snapshotNow('вручную'); viewBackups(); });
+  var b2 = el('button', 'btn ghost sm', 'Скачать копию файлом'); b2.type = 'button';
+  b2.style.marginLeft = '10px';
+  b2.addEventListener('click', function () {
+    var body = JSON.stringify(exportObj(), null, 1);
+    var a = el('a');
+    a.href = URL.createObjectURL(new Blob([body], {type:'application/json'}));
+    a.download = 'yla-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  });
+  bar.appendChild(b1); bar.appendChild(b2);
+  view.appendChild(bar);
+
+  var all = backups();
+  var c = el('div', 'card');
+  if (!all.length) c.appendChild(el('div', 'empty', 'Копий пока нет.'));
+  all.forEach(function (s, n) {
+    var r = el('div', 'rec');
+    var m = el('div', 'meta');
+    var size = JSON.stringify(s.body).length;
+    m.appendChild(el('b', null, whenStr(s.at) + (s.label ? ' — ' + s.label : '')));
+    var counts = Object.keys(s.body.data || {}).map(function (k) { return k + ': ' + (s.body.data[k] || []).length; }).join(' · ');
+    m.appendChild(el('span', null, bytes(size) + (counts ? ' · ' + counts : '')));
+    r.appendChild(m);
+    var acts = el('div', 'acts');
+    var rb = el('button', 'btn ghost sm', 'Восстановить'); rb.type = 'button';
+    rb.addEventListener('click', function () {
+      if (!confirm('Вернуть состояние на ' + whenStr(s.at) + '? Текущие правки будут заменены.')) return;
+      snapshotNow('перед восстановлением');
+      restoreSnap(s.body);
+      alert('Восстановлено.');
+      go('site');
+    });
+    var db2 = el('button', 'btn ghost sm', 'Скачать'); db2.type = 'button';
+    db2.addEventListener('click', function () {
+      var a = el('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(s.body, null, 1)], {type:'application/json'}));
+      a.download = 'yla-backup-' + n + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    });
+    acts.appendChild(rb); acts.appendChild(db2);
+    r.appendChild(acts);
+    c.appendChild(r);
+  });
+  view.appendChild(c);
+}
+
 /* ---------------- routing ---------------- */
 function counts() {
   document.querySelectorAll('aside button.nav').forEach(function (b) {
     var v = b.dataset.v, i = b.querySelector('i');
     if (!i) return;
-    i.textContent = v === 'members'
-      ? String(list('members').filter(function (m) { return m.registeredAt; }).length)
-      : String(list(v).length);
+    if (v === 'members') i.textContent = String(list('members').filter(function (m) { return m.registeredAt; }).length);
+    else if (v === 'backups') i.textContent = String(backups().length);
+    else if (SCH[v]) i.textContent = String(list(v).length);
+    else i.textContent = '';
   });
 }
 function go(v) {
@@ -466,6 +576,7 @@ function go(v) {
   else if (v === 'photos') viewPhotos();
   else if (v === 'members') viewMembers();
   else if (v === 'publish') viewPublish();
+  else if (v === 'backups') viewBackups();
   else if (SCH[v]) viewCol(v);
   else viewSite();
   counts();
@@ -474,6 +585,9 @@ function go(v) {
 document.querySelectorAll('aside button.nav').forEach(function (b) {
   b.addEventListener('click', function () { go(b.dataset.v); });
 });
+
+window.__snapReady = false;
+setTimeout(function () { window.__snapReady = true; }, 1500);
 
 if (unlocked()) openApp();
 else setTimeout(function () { var i = loginEl.querySelector('input'); if (i) i.focus(); }, 80);
