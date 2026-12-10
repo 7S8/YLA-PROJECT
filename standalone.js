@@ -26,7 +26,101 @@
   }),
   collection: c => ({ onSnapshot: cb => watch(() => cb(snapCol(c))) })
  };
- const isAdmin = /[?&]admin\b/.test(location.search);
+ /* ---------- admin gate ----------
+    NOTE: this runs entirely in the visitor's browser. It keeps a curious
+    student out of the admin panel; it is NOT security. Anyone who opens
+    devtools can get past it. Real protection needs a server.
+    Credentials are stored as salted SHA-256, so the password is not sitting
+    in plain text in a public repository. */
+ const ADMIN_SALT = 'yla-admin-v1:';
+ const ADMIN_USER = '2550e2f721e42d8e43918613b32de1ef68b550d2972fb9be4e0551cff261fe82';
+ const ADMIN_PASS = 'd33bdc28409f6237ac7b0153e76565c909779b613121cffd42c43aaa8b93403a';
+ const wantsAdmin = /[?&]admin\b/.test(location.search);
+ let unlocked = false;
+ try { unlocked = sessionStorage.getItem('yla-admin-ok') === '1'; } catch (e) {}
+ const isAdmin = wantsAdmin && unlocked;
+
+ async function shaHex(str) {
+  /* crypto.subtle only exists in a secure context: https, or localhost.
+     If the site is ever served over plain http from another host it is absent,
+     and we must fail closed rather than let everyone in. */
+  if (!(window.crypto && crypto.subtle)) return null;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+ }
+
+ function adminGate() {
+  const lang = document.documentElement.lang || 'en';
+  const DICT = {
+   en: {t:'Admin sign-in', u:'User name', p:'Password', go:'Sign in',
+        bad:'Wrong user name or password.',
+        note:'This gate runs in your browser only. It is not real security.',
+        back:'Back to the site'},
+   ru: {t:'Вход в админ-панель', u:'Имя пользователя', p:'Пароль', go:'Войти',
+        bad:'Неверное имя пользователя или пароль.',
+        note:'Эта проверка работает только в браузере. Это не настоящая защита.',
+        back:'Вернуться на сайт'},
+   uz: {t:'Admin kirishi', u:'Foydalanuvchi nomi', p:'Parol', go:'Kirish',
+        bad:'Foydalanuvchi nomi yoki parol xato.',
+        note:'Bu tekshiruv faqat brauzerda ishlaydi. Bu haqiqiy himoya emas.',
+        back:'Saytga qaytish'}
+  };
+  const w = DICT[lang] || DICT.en;
+
+  const el = document.createElement('div');
+  el.id = 'adminGate';
+  el.innerHTML =
+   '<form novalidate><h2></h2>' +
+   '<label><span></span><input type="text" name="u" autocomplete="username" autocapitalize="off" spellcheck="false"></label>' +
+   '<label><span></span><input type="password" name="p" autocomplete="current-password"></label>' +
+   '<button type="submit"></button>' +
+   '<p class="gErr" hidden></p><p class="gNote"></p>' +
+   '<a class="gBack" href="./"></a></form>';
+
+  el.querySelector('h2').textContent = w.t;
+  const spans = el.querySelectorAll('label span');
+  spans[0].textContent = w.u;
+  spans[1].textContent = w.p;
+  el.querySelector('button').textContent = w.go;
+  el.querySelector('.gNote').textContent = w.note;
+  el.querySelector('.gBack').textContent = w.back;
+
+  el.querySelector('form').addEventListener('submit', async function (ev) {
+   ev.preventDefault();
+   const f = ev.target;
+   const hu = await shaHex(ADMIN_SALT + f.u.value.trim().toLowerCase());
+   const hp = await shaHex(ADMIN_SALT + f.p.value);
+   if (hu === null) {
+    const er0 = el.querySelector('.gErr');
+    er0.textContent = 'This page must be opened over https for sign-in to work.';
+    er0.hidden = false;
+    return;
+   }
+   if (hu === ADMIN_USER && hp === ADMIN_PASS) {
+    try { sessionStorage.setItem('yla-admin-ok', '1'); } catch (e) {}
+    location.reload();
+    return;
+   }
+   const er = el.querySelector('.gErr');
+   er.textContent = w.bad;
+   er.hidden = false;
+   f.p.value = '';
+   f.p.focus();
+  });
+
+  document.body.appendChild(el);
+  setTimeout(function () { const i = el.querySelector('input'); if (i) i.focus(); }, 60);
+ }
+
+ if (wantsAdmin && !unlocked) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', adminGate);
+  else adminGate();
+ }
+ window.ylaAdminSignOut = function () {
+  try { sessionStorage.removeItem('yla-admin-ok'); } catch (e) {}
+  location.href = './';
+ };
+
  const user = { id: async () => uid, canEdit: async () => isAdmin };
  const downloads = { save: async ({ filename, data }) => { const u = URL.createObjectURL(data); const a = document.createElement('a'); a.href = u; a.download = filename || 'download'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return { status: 'saved' }; } };
  window.claude = { use: async n => n === 'db' ? db : n === 'user' ? user : n === 'downloads' ? downloads : null };
