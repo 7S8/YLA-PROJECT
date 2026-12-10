@@ -360,9 +360,9 @@ input[type=text],input[type=email],input[type=number],input[type=date],input[typ
  .shell.open .dock{z-index:10}
 }
 </style>
-<script src="standalone.js?v=11"></script>
-<script src="i18n.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="standalone.js?v=12"></script>
+<script src="i18n.js?v=12"></script>
+<script src="app.js?v=12"></script>
 <!-- ============ YLA THEME (dark + light, applied site-wide) ============ -->
 <style>
 /* ---------- tokens: dark ---------- */
@@ -804,13 +804,13 @@ window.YLA_TELEGRAM_BOT     = '';
   var L = function(){ return document.documentElement.lang || 'en'; };
   var TXT = {
     en:{cont:'Continue with Google', tg:'Continue with Telegram', or:'or fill in the form',
-        setup:'Social sign-in is not configured yet. Add an OAuth client ID in index.html to switch this on.',
+        setup:'Signing in with Google is not connected yet. Please fill in the form below.',
         filled:'Signed in with Google. Your name and e-mail are filled in below — check them and finish the form.'},
     ru:{cont:'Продолжить с Google', tg:'Продолжить с Telegram', or:'или заполните форму',
-        setup:'Вход через соцсети ещё не настроен. Добавьте OAuth client ID в index.html, чтобы включить его.',
+        setup:'Вход через Google пока не подключён. Заполните, пожалуйста, форму ниже.',
         filled:'Вход через Google выполнен. Имя и почта заполнены ниже — проверьте их и завершите форму.'},
     uz:{cont:'Google bilan davom etish', tg:'Telegram bilan davom etish', or:'yoki formani to‘ldiring',
-        setup:'Ijtimoiy tarmoq orqali kirish hali sozlanmagan. Uni yoqish uchun index.html ga OAuth client ID qo‘shing.',
+        setup:'Google orqali kirish hali ulanmagan. Quyidagi formani to‘ldiring.',
         filled:'Google orqali kirdingiz. Ism va e-pochta quyida to‘ldirildi — tekshiring va formani yakunlang.'}
   };
   var W = function(){ return TXT[L()] || TXT.en; };
@@ -856,7 +856,7 @@ window.YLA_TELEGRAM_BOT     = '';
   function note(box){
     if (box.querySelector('.ssoNote')) return;
     var p = document.createElement('p'); p.className = 'ssoNote';
-    p.innerHTML = W().setup + ' <code>YLA_GOOGLE_CLIENT_ID</code>';
+    p.textContent = W().setup;
     box.appendChild(p);
   }
 
@@ -957,15 +957,15 @@ window.YLA_TELEGRAM_BOT     = '';
     en:{h:'Join a community that backs you.',
         a:'Pick the directions you want to grow in',
         b:'Mentors, events and opportunities find you',
-        c:'Free calculators and study tools, no account needed'},
+        c:'Calculators, the AI assistant and study tools'},
     ru:{h:'Присоединяйтесь к сообществу, которое поддержит.',
         a:'Выберите направления, в которых хотите расти',
         b:'Менторы, мероприятия и возможности найдут вас',
-        c:'Бесплатные калькуляторы и инструменты — без регистрации'},
+        c:'Калькуляторы, ИИ-помощник и учебные инструменты'},
     uz:{h:'Sizni qo‘llab-quvvatlaydigan hamjamiyatga qo‘shiling.',
         a:'O‘smoqchi bo‘lgan yo‘nalishlaringizni tanlang',
         b:'Mentorlar, tadbirlar va imkoniyatlar o‘zi topadi',
-        c:'Bepul kalkulyatorlar va o‘quv vositalari — ro‘yxatsiz'}
+        c:'Kalkulyatorlar, sun’iy intellekt yordamchisi va o‘quv vositalari'}
   };
   function authLayout(){
     var form = document.querySelector('form[data-form="register"]');

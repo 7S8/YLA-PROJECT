@@ -65,10 +65,18 @@ function toBase64(str) {
 function check() {
   if (!readToken()) return Promise.resolve({ok: false, why: 'Токен не задан.'});
   return api('/repos/' + REPO).then(function (r) {
-    if (r.ok) return {ok: true};
     if (r.status === 404) return {ok: false, why: 'Репозиторий не виден этому токену. Проверьте Repository access.'};
     if (r.status === 401) return {ok: false, why: 'Токен недействителен или отозван.'};
-    return {ok: false, why: 'GitHub ответил ошибкой ' + r.status + '.'};
+    if (!r.ok) return {ok: false, why: 'GitHub ответил ошибкой ' + r.status + '.'};
+    /* чтение прошло — проверяем, есть ли право записи, иначе публикация
+       упадёт только в момент отправки */
+    return r.json().then(function (j) {
+      var p = j && j.permissions;
+      if (p && p.push === false) {
+        return {ok: false, why: 'Токен только на чтение. Нужно Permissions → Repository permissions → Contents: Read and write.'};
+      }
+      return {ok: true};
+    }).catch(function () { return {ok: true}; });
   }).catch(function (e) {
     return {ok: false, why: 'Сеть недоступна: ' + e.message};
   });

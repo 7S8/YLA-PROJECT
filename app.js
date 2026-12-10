@@ -613,10 +613,12 @@ function animateIn(root, again) {
 
 
 /* ---------- доступ только после регистрации ----------
-   Эти разделы — инструменты для участников. Пока человек не зарегистрировался,
-   он видит заголовок раздела и приглашение вступить. Мероприятия и новости
-   остаются открытыми: они и так показаны на главной. */
-const GATED = ['calc','aitools','assistant','mentors','opportunities','volunteering','community'];
+   Пока человек не зарегистрировался, он видит заголовок раздела и
+   приглашение вступить. Открыты только главная страница и сама форма
+   регистрации; на главной по-прежнему показаны ближайшие мероприятия и
+   новости, чтобы было видно, ради чего вступать. */
+const GATED = ['calc','aitools','assistant','mentors','opportunities','volunteering','community',
+                'events','news','programs','startup','research','partners','contact'];
 const gate = (route, title, sub) => head(title, sub) + joinBox();
 
 /* ---------- render ---------- */
