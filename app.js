@@ -208,7 +208,17 @@ function profileForm(isReg) {
  <div class="fr"><label class="f">${esc(t('fn'))} *<input type="text" name="firstName" value="${v('firstName')}" autocomplete="given-name" required></label><label class="f">${esc(t('ln'))} *<input type="text" name="lastName" value="${v('lastName')}" autocomplete="family-name" required></label></div>
  <div class="fr"><label class="f">${esc(t('age'))} *<input type="number" name="age" min="10" max="99" value="${v('age')}" required></label><label class="f">${esc(t('country'))} *<input type="text" name="country" list="countries" value="${v('country')}" autocomplete="country-name" required></label></div>
  <datalist id="countries">${['Uzbekistan','Russia','Kazakhstan','Kyrgyzstan','Tajikistan','Turkmenistan','Azerbaijan','Turkey','Germany','United Kingdom','USA'].map(c => `<option>${c}</option>`).join('')}</datalist>
- <label class="f">${esc(t('email'))} *<input type="email" name="email" value="${v('email')}" placeholder="name@gmail.com" autocomplete="email" required></label>
+ <div class="contactBox">
+  <p class="cmTitle">${esc(['How should we reach you?','Как с вами связаться?','Siz bilan qanday bog‘lanamiz?'][LI])} *</p>
+  <div class="contactTabs" role="group">
+   <button type="button" data-cm="email" class="on">Gmail</button>
+   <button type="button" data-cm="phone">${esc(['Phone','Телефон','Telefon'][LI])}</button>
+   <button type="button" data-cm="telegram">Telegram</button>
+  </div>
+  <label class="f cmF" data-cm="email">${esc(t('email'))}<input type="email" name="email" value="${v('email')}" placeholder="name@gmail.com" autocomplete="email"></label>
+  <label class="f cmF" data-cm="phone" hidden>${esc(['Phone number','Номер телефона','Telefon raqami'][LI])}<input type="tel" name="phone" value="${v('phone')}" placeholder="+998 90 123 45 67" autocomplete="tel"></label>
+  <label class="f cmF" data-cm="telegram" hidden>${esc(['Telegram username','Имя пользователя Telegram','Telegram foydalanuvchi nomi'][LI])}<input type="text" name="telegram" value="${v('telegram')}" placeholder="@username"></label>
+ </div>
  <label class="f">${esc(t('about'))} <span class="h">${esc(t('optional'))}</span><textarea name="aboutMe">${v('aboutMe')}</textarea></label>
  <label class="f">${esc(t('skills'))} <span class="h">${esc(t('optional'))} · ${esc(t('commas'))}</span><input type="text" name="skills" value="${v('skills')}"></label>
  <label class="f">${esc(t('ach'))} <span class="h">${esc(t('optional'))}</span><textarea name="achievements">${v('achievements')}</textarea></label>
@@ -611,15 +621,24 @@ function syncCard() {
 }
 const fd = f => Object.fromEntries(new FormData(f));
 
+const contactOf = v => ({
+ email: String(v.email||'').trim(),
+ phone: String(v.phone||'').trim(),
+ telegram: String(v.telegram||'').trim().replace(/^@+/,'')
+});
+const contactOk = c => /.+@.+\..+/.test(c.email) || c.phone.replace(/\D/g,'').length >= 7 || c.telegram.length >= 3;
+
 const FORM = {
  async register(f) { const v = fd(f), dirs = [...f.querySelectorAll('input[name=dir]:checked')].map(x => x.value);
-  if (!v.firstName.trim() || !v.lastName.trim() || !v.age || !v.country.trim() || !/.+@.+\..+/.test(v.email) || !dirs.length) { msg(f, t('need')); return; }
-  const patch = { firstName:v.firstName.trim(), lastName:v.lastName.trim(), age:Number(v.age), country:v.country.trim(), email:v.email.trim(), aboutMe:v.aboutMe.trim(), skills:v.skills.trim(), achievements:v.achievements.trim(),
+  const c = contactOf(v);
+  if (!v.firstName.trim() || !v.lastName.trim() || !v.age || !v.country.trim() || !contactOk(c) || !dirs.length) { msg(f, t('need')); return; }
+  const patch = { firstName:v.firstName.trim(), lastName:v.lastName.trim(), age:Number(v.age), country:v.country.trim(), email:c.email, phone:c.phone, telegram:c.telegram, aboutMe:v.aboutMe.trim(), skills:v.skills.trim(), achievements:v.achievements.trim(),
    photo: ui.draftPhoto !== undefined ? ui.draftPhoto : (me.photo||''), directions:dirs, goal:v.goal.trim(), format:v.format, submitted:Date.now(), status:'new', registeredAt:Date.now() };
   if (await saveMe(patch, f)) { ui.draftPhoto = undefined; location.hash = '#dashboard'; } },
  async profile(f) { const v = fd(f);
-  if (!v.firstName.trim() || !v.lastName.trim() || !v.age || !v.country.trim() || !/.+@.+\..+/.test(v.email)) { msg(f, t('need')); return; }
-  const patch = { firstName:v.firstName.trim(), lastName:v.lastName.trim(), age:Number(v.age), country:v.country.trim(), email:v.email.trim(), aboutMe:v.aboutMe.trim(), skills:v.skills.trim(), achievements:v.achievements.trim() };
+  const c = contactOf(v);
+  if (!v.firstName.trim() || !v.lastName.trim() || !v.age || !v.country.trim() || !contactOk(c)) { msg(f, t('need')); return; }
+  const patch = { firstName:v.firstName.trim(), lastName:v.lastName.trim(), age:Number(v.age), country:v.country.trim(), email:c.email, phone:c.phone, telegram:c.telegram, aboutMe:v.aboutMe.trim(), skills:v.skills.trim(), achievements:v.achievements.trim() };
   if (ui.draftPhoto !== undefined) patch.photo = ui.draftPhoto;
   if (await saveMe(patch, f)) { ui.draftPhoto = undefined; syncCard(); render(true); msg(document.querySelector('form[data-form=profile]'), t('saved')); } },
  async programs(f) { const v = fd(f), dirs = [...f.querySelectorAll('input[name=dir]:checked')].map(x => x.value);

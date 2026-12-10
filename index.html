@@ -360,9 +360,9 @@ input[type=text],input[type=email],input[type=number],input[type=date],input[typ
  .shell.open .dock{z-index:10}
 }
 </style>
-<script src="standalone.js?v=2"></script>
-<script src="i18n.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="standalone.js?v=3"></script>
+<script src="i18n.js?v=3"></script>
+<script src="app.js?v=3"></script>
 <!-- ============ YLA THEME (dark + light, applied site-wide) ============ -->
 <style>
 /* ---------- tokens: dark ---------- */
@@ -548,6 +548,63 @@ input[type=url],input[type=search],select,textarea{
   min-height:54px!important;font-size:16.5px!important;border-radius:15px!important}
 textarea{min-height:124px!important}
 ::placeholder{color:var(--mute);opacity:.8}
+
+
+/* contact method chooser: Gmail, phone, or Telegram */
+.contactBox{display:grid;gap:12px;margin:4px 0 2px}
+.cmTitle{margin:0;font-size:13.5px;font-weight:800;color:var(--mute);letter-spacing:.02em}
+.contactTabs{display:flex;gap:8px;flex-wrap:wrap}
+.contactTabs button{min-height:44px;padding:0 20px;border-radius:999px;cursor:pointer;
+  border:1.5px solid var(--line);background:transparent;color:var(--mute);font:800 14.5px Manrope}
+.contactTabs button:hover{border-color:var(--rose);color:var(--ink)}
+.contactTabs button.on{background:var(--rose);border-color:var(--rose);color:var(--wineInk)}
+:root[data-theme=light] .contactTabs button.on{background:var(--wine);border-color:var(--wine);color:var(--wineInk)}
+
+
+
+
+/* header is a centred pill, not an edge-to-edge bar */
+.top{max-width:1340px!important;margin-left:auto!important;margin-right:auto!important;
+  width:calc(100% - clamp(20px,4.8vw,60px))!important}
+.top .in{max-width:none!important;padding-inline:22px 10px!important}
+
+/* ---------- events and news as cards, not two grey boxes ---------- */
+.two{grid-template-columns:1fr!important;gap:clamp(32px,4vw,60px)!important}
+.two .gl.panel{background:transparent!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+@media(max-width:900px){.two .gl.panel{grid-template-columns:1fr}}
+.two .rowhead{grid-column:1/-1;width:100%!important;justify-self:stretch!important;
+  border-bottom:2px solid var(--line)!important;padding-bottom:14px!important;margin-bottom:6px!important}
+.two .rowhead h3{font-size:clamp(24px,2.6vw,34px)!important}
+.two .rowhead a{font-weight:800;font-size:15px;color:var(--rose)}
+.two .li{display:flex!important;flex-direction:column!important;gap:12px!important;
+  border:1px solid var(--line)!important;border-radius:20px!important;padding:24px!important;
+  background:var(--panel)!important;grid-template-columns:none!important}
+.two .li .d{display:inline-flex!important;align-items:baseline;gap:7px;align-self:flex-start;
+  background:var(--deep);color:#F6EEE4!important;border-radius:999px;padding:8px 16px;
+  font-size:21px!important;line-height:1!important;font-weight:800;width:auto!important}
+.two .li .d small{display:inline!important;margin:0!important;font-size:11px!important;
+  letter-spacing:.1em;text-transform:uppercase;color:#E8D8C4!important}
+.two .li b{font-size:18px!important;line-height:1.3}
+.two .li span{font-size:15px}
+.two .sampleNote{grid-column:1/-1;margin-top:4px!important}
+.two .li p.mute{grid-column:1/-1}
+
+/* ---------- our work: photo gallery ---------- */
+.workGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:clamp(22px,2.6vw,38px)}
+@media(max-width:980px){.workGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.workGrid{grid-template-columns:1fr}}
+.workTile{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--line);
+  background:var(--panel);cursor:zoom-in;aspect-ratio:4/3}
+.workTile:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:1}
+@media(max-width:560px){.workTile:first-child{grid-column:span 1;grid-row:span 1;aspect-ratio:4/3}}
+.workTile img{width:100%;height:100%;object-fit:cover;display:block}
+.workLb{position:fixed;inset:0;z-index:200;background:rgba(20,6,9,.92);display:grid;place-items:center;
+  padding:clamp(16px,4vw,54px);cursor:zoom-out}
+.workLb img{max-width:100%;max-height:100%;border-radius:18px;box-shadow:0 40px 90px -40px #000}
+.workLb button{position:absolute;top:18px;right:18px;width:46px;height:46px;border-radius:50%;cursor:pointer;
+  background:rgba(246,238,228,.14);border:1px solid rgba(246,238,228,.3);color:#F6EEE4;font-size:20px}
 
 /* ---------- theme toggle ---------- */
 .thBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -807,7 +864,121 @@ window.YLA_TELEGRAM_BOT     = '';
   }
   window.addEventListener('hashchange', function(){ setTimeout(pageIn, 0); });
 
-  function wire(){ reveal(); sso(); toggles(); }
+
+  /* ---------- registration becomes a split auth card ---------- */
+  var AUTH = {
+    en:{h:'Join a community that backs you.',
+        a:'Pick the directions you want to grow in',
+        b:'Mentors, events and opportunities find you',
+        c:'Free calculators and study tools, no account needed'},
+    ru:{h:'Присоединяйтесь к сообществу, которое поддержит.',
+        a:'Выберите направления, в которых хотите расти',
+        b:'Менторы, мероприятия и возможности найдут вас',
+        c:'Бесплатные калькуляторы и инструменты — без регистрации'},
+    uz:{h:'Sizni qo‘llab-quvvatlaydigan hamjamiyatga qo‘shiling.',
+        a:'O‘smoqchi bo‘lgan yo‘nalishlaringizni tanlang',
+        b:'Mentorlar, tadbirlar va imkoniyatlar o‘zi topadi',
+        c:'Bepul kalkulyatorlar va o‘quv vositalari — ro‘yxatsiz'}
+  };
+  function authLayout(){
+    var form = document.querySelector('form[data-form="register"]');
+    var shell = document.querySelector('.shell');
+    var main = document.querySelector('.main');
+    if (!form || !shell || !main) { if (shell) shell.classList.remove('authMode'); return; }
+    shell.classList.add('authMode');
+    if (main.querySelector('.authCard')) return;
+    var w = AUTH[L()] || AUTH.en;
+    var card = document.createElement('div'); card.className = 'authCard';
+    var side = document.createElement('aside'); side.className = 'authSide';
+    side.innerHTML =
+      '<a class="aBrand" href="#home"><span class="crest"></span>YLA PROJECT</a>' +
+      '<p class="aTag">Youth Leadership &amp; Advancement</p>' +
+      '<h2>' + w.h + '</h2>' +
+      '<ul class="aList"><li><i>1</i><span>' + w.a + '</span></li>' +
+      '<li><i>2</i><span>' + w.b + '</span></li>' +
+      '<li><i>3</i><span>' + w.c + '</span></li></ul>' +
+      '<span class="aMark" aria-hidden="true"></span>';
+    var body = document.createElement('div'); body.className = 'authBody';
+    while (main.firstChild) body.appendChild(main.firstChild);
+    card.appendChild(side); card.appendChild(body);
+    main.appendChild(card);
+  }
+
+
+  /* ---------- contact method chooser ---------- */
+  function contactTabs(){
+    var box = document.querySelector('.contactBox');
+    if (!box || box.dataset.wired) return;
+    box.dataset.wired = '1';
+    var pick = function(k){
+      box.querySelectorAll('.contactTabs button').forEach(function(b){
+        b.classList.toggle('on', b.dataset.cm === k);
+      });
+      box.querySelectorAll('.cmF').forEach(function(f){ f.hidden = (f.dataset.cm !== k); });
+    };
+    box.querySelectorAll('.contactTabs button').forEach(function(b){
+      b.addEventListener('click', function(){ pick(b.dataset.cm); var i = box.querySelector('.cmF[data-cm="'+b.dataset.cm+'"] input'); if (i) i.focus(); });
+    });
+    /* open on whichever route already has a value */
+    var pre = 'email';
+    ['telegram','phone','email'].forEach(function(k){
+      var i = box.querySelector('.cmF[data-cm="'+k+'"] input');
+      if (i && i.value.trim()) pre = k;
+    });
+    pick(pre);
+  }
+
+
+  /* ---------- our work: show whatever photos are in img/work ---------- */
+  var WORK = {
+    en:{k:'OUR WORK', t:'What we actually do', p:'Photographs from our own events, volunteering days and visits. Not stock images.', alt:'YLA PROJECT volunteers at work'},
+    ru:{k:'НАША РАБОТА', t:'Чем мы занимаемся на деле', p:'Фотографии с наших мероприятий, волонтёрских дней и выездов. Не стоковые снимки.', alt:'Волонтёры YLA PROJECT за работой'},
+    uz:{k:'BIZNING ISHIMIZ', t:'Biz aslida nima qilamiz', p:'Tadbirlarimiz, ko‘ngilli kunlari va tashriflardan suratlar. Stok rasmlar emas.', alt:'YLA PROJECT ko‘ngillilari ish vaqtida'}
+  };
+  var EXT = ['jpg','jpeg','png','webp'];
+  function lightbox(src, alt){
+    var lb = document.createElement('div'); lb.className = 'workLb';
+    lb.innerHTML = '<button type="button" aria-label="Close">×</button>';
+    var big = document.createElement('img'); big.src = src; big.alt = alt || '';
+    lb.appendChild(big);
+    lb.addEventListener('click', function(){ lb.remove(); });
+    document.addEventListener('keydown', function esc(e){
+      if (e.key === 'Escape') { lb.remove(); document.removeEventListener('keydown', esc); }
+    });
+    document.body.appendChild(lb);
+  }
+  function gallery(){
+    var landing = document.getElementById('landing');
+    if (!landing || landing.hidden || landing.querySelector('.workSec')) return;
+    var demo = document.getElementById('demo');
+    if (!demo) return;
+    var w = WORK[L()] || WORK.en;
+    var sec = document.createElement('section');
+    sec.className = 'sec workSec';
+    sec.innerHTML = '<div class="in"><div class="split2"><div><p class="kick"></p><h2></h2></div>' +
+                    '<p class="mute"></p></div><div class="workGrid"></div></div>';
+    sec.querySelector('.kick').textContent = w.k;
+    sec.querySelector('h2').textContent = w.t;
+    sec.querySelector('.mute').textContent = w.p;
+    var grid = sec.querySelector('.workGrid');
+    for (var i = 1; i <= 12; i++) {
+      (function(n){
+        var fig = document.createElement('figure'); fig.className = 'workTile';
+        var im = document.createElement('img');
+        im.loading = 'lazy'; im.alt = w.alt;
+        var e = 0;
+        im.onerror = function(){ e++; if (e < EXT.length) im.src = 'img/work/' + n + '.' + EXT[e]; else fig.remove(); };
+        im.onload = function(){ fig.addEventListener('click', function(){ lightbox(im.src, im.alt); }); };
+        im.src = 'img/work/' + n + '.' + EXT[0];
+        fig.appendChild(im);
+        grid.appendChild(fig);
+      })(i);
+    }
+    demo.parentNode.insertBefore(sec, demo.nextSibling);
+    setTimeout(function(){ if (!grid.children.length) sec.remove(); }, 4000);
+  }
+
+  function wire(){ reveal(); sso(); toggles(); authLayout(); contactTabs(); gallery(); }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
@@ -909,6 +1080,67 @@ h2{font-size:clamp(32px,4.2vw,56px)!important}
 .band::before{content:"";position:absolute;right:-110px;top:-160px;width:500px;height:500px;border-radius:50%;
   background:radial-gradient(circle,var(--glowA),transparent 62%);pointer-events:none}
 .band>*{position:relative;z-index:1}
+</style>
+
+
+<!-- ============ AUTH CARD ============ -->
+<style>
+/* the registration page becomes a centred two-panel card */
+.shell.authMode{display:block!important}
+.shell.authMode .side,.shell.authMode .dock,.shell.authMode .scrim,.shell.authMode .mbar{display:none!important}
+.shell.authMode .main{max-width:1200px;margin:0 auto;width:100%;
+  padding:clamp(16px,3.2vw,52px) clamp(14px,3vw,34px)!important}
+
+.authCard{display:grid;grid-template-columns:.92fr 1.08fr;border-radius:clamp(22px,2.6vw,36px);
+  overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--panel)}
+@media(max-width:920px){.authCard{grid-template-columns:1fr}}
+
+.authSide{background:var(--deep);color:#F6EEE4;position:relative;overflow:hidden;
+  padding:clamp(26px,3vw,46px);display:flex;flex-direction:column;gap:16px}
+.authSide::after{content:"";position:absolute;right:-90px;bottom:-120px;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(208,138,148,.26),transparent 62%);pointer-events:none}
+.authSide .aBrand{display:flex;align-items:center;gap:11px;font:800 19px Montserrat,Manrope,sans-serif;
+  letter-spacing:-.02em;color:#F6EEE4;text-decoration:none;position:relative;z-index:1}
+.authSide .aBrand .crest{width:34px;height:34px;background:#E8D8C4}
+.authSide .aTag{margin:0;color:rgba(246,238,228,.6);font-size:13.5px;position:relative;z-index:1}
+.authSide h2{margin:clamp(18px,2.4vw,34px) 0 0;color:#F6EEE4!important;position:relative;z-index:1;
+  font-size:clamp(25px,2.6vw,38px);line-height:1.12;max-width:15ch}
+.authSide .aList{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:11px;position:relative;z-index:1}
+.authSide .aList li{display:flex;gap:11px;align-items:flex-start;color:rgba(246,238,228,.84);font-size:15px}
+.authSide .aList i{flex:none;width:21px;height:21px;border-radius:50%;background:rgba(246,238,228,.16);
+  display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;margin-top:2px}
+.authSide .aMark{margin-top:auto;width:min(230px,62%);aspect-ratio:1;align-self:center;opacity:.5;
+  background:#E8D8C4;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat;
+  position:relative;z-index:1}
+
+.authBody{padding:clamp(24px,3vw,48px);background:transparent}
+.authBody .ph{border:0!important;padding:0!important;margin:0 0 20px!important;display:block!important}
+.authBody .ph h1{font-size:clamp(27px,2.8vw,40px)!important;margin:0 0 8px!important}
+.authBody .ph p{margin:0!important;color:var(--mute);font-size:16px}
+.authTopRow{display:flex;justify-content:flex-end;margin-bottom:10px}
+
+/* underline fields, like the reference */
+.authBody .form input[type=text],.authBody .form input[type=email],.authBody .form input[type=number],
+.authBody .form input[type=date],.authBody .form input[type=url],.authBody .form input[type=search],
+.authBody .form select,.authBody .form textarea{
+  background:transparent!important;border:0!important;border-bottom:1.5px solid var(--line)!important;
+  border-radius:0!important;padding-left:0!important;padding-right:0!important;min-height:50px!important}
+.authBody .form textarea{min-height:86px!important}
+.authBody .form input:focus,.authBody .form textarea:focus,.authBody .form select:focus{
+  outline:none;border-bottom-color:var(--rose)!important}
+.authBody .form .f{font-size:13.5px;color:var(--mute);font-weight:700;letter-spacing:.02em}
+.authBody .form h2{font-size:21px!important}
+
+/* big full-width primary action */
+.authBody .form .btn[type=submit],.authBody .form .formEnd .btn{width:100%;min-height:58px!important;font-size:17px!important}
+
+/* round social buttons under a divider */
+.authBody .ssoBox{margin:4px 0 22px}
+.authBody .ssoDiv{order:-1}
+.authBody .ssoRow{justify-content:center;gap:14px}
+.authBody .ssoBtn{width:54px;height:54px;min-height:54px;padding:0;border-radius:50%;justify-content:center}
+.authBody .ssoBtn span{display:none}
+.authBody .ssoBtn svg{width:22px;height:22px}
 </style>
 
 </body>
